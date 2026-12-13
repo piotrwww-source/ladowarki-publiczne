@@ -1,18 +1,9 @@
 name: Pobierz dane EIPA
 
-# Kiedy automat się uruchamia:
-# - ręcznie (przycisk "Run workflow" w zakładce Actions),
-# - raz na dobę w nocy,
-# - po każdej zmianie skryptu albo tego pliku.
+# Na razie automat uruchamia się tylko ręcznie (przycisk "Run workflow" w zakładce Actions).
+# Harmonogram (raz na dobę) wróci, gdy źródło danych EIPA będzie potwierdzone.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "17 2 * * *"
-  push:
-    branches: [main]
-    paths:
-      - "skrypty/**"
-      - ".github/workflows/dane.yml"
 
 permissions:
   contents: write

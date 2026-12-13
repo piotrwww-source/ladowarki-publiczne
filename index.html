@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ładowarki w pobliżu</title>
+<meta name="description" content="Publiczne ładowarki samochodów elektrycznych w promieniu 15 km, z nazwą operatora. Dane: EIPA (UDT).">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ładowarki">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b6b4a">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<link rel="icon" type="image/png" href="ikona-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  color-scheme:light dark;
+  --tlo:light-dark(#ffffff,#0d1512);
+  --tusz:light-dark(#10201a,#e9f2ed);
+  --cichy:light-dark(#55665e,#9bb0a6);
+  --kreska:light-dark(#dfe7e2,#22302a);
+  --pas:light-dark(#0b6b4a,#0a4a35);
+  --akcent:light-dark(#0b7a52,#39d49a);
+  --plama:light-dark(#eaf6f0,#14241d);
+  --ostrz:light-dark(#8a4b00,#ffc46b);
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--tlo);color:var(--tusz);
+  font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  overflow-x:clip}
+header{background:var(--pas);color:#fff;
+  padding:calc(env(safe-area-inset-top) + 18px) calc(env(safe-area-inset-right) + 18px) 18px calc(env(safe-area-inset-left) + 18px)}
+header .wiersz{display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto}
+h1{font-size:26px;line-height:1.1;margin:0;flex:1;font-weight:700;letter-spacing:-.01em}
+#odswiez{appearance:none;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;
+  font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:0 16px;border-radius:22px;cursor:pointer}
+#odswiez:active{background:rgba(255,255,255,.18)}
+#odswiez:disabled{opacity:.55}
+#odswiez:focus-visible,a:focus-visible{outline:3px solid #ffd35a;outline-offset:2px}
+#podsumowanie{max-width:760px;margin:10px auto 0;font-size:16px;color:rgba(255,255,255,.92);min-height:1.45em}
+#podsumowanie b{font-size:20px;color:#fff}
+main{max-width:760px;margin:0 auto;
+  padding:0 calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 18px)}
+#komunikat{margin:18px 0 0;padding:14px 16px;border-radius:12px;background:var(--plama);font-size:16px}
+#komunikat.ostrz{color:var(--ostrz)}
+#komunikat:empty{display:none}
+#lista{list-style:none;margin:0;padding:0}
+#lista li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 14px;padding:16px 0;border-bottom:1px solid var(--kreska)}
+.odl{grid-row:1 / span 4;align-self:start;text-align:center;background:var(--plama);border-radius:12px;padding:10px 4px}
+.odl b{display:block;font-size:24px;line-height:1.05;font-weight:700;color:var(--akcent)}
+.odl span{font-size:13px;color:var(--cichy)}
+.op{font-size:19px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.op.brak{color:var(--cichy);font-weight:600}
+.gdzie{color:var(--cichy);font-size:16px;overflow-wrap:anywhere}
+.cechy{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.cechy span{font-size:14px;border:1px solid var(--kreska);border-radius:8px;padding:2px 8px;white-space:nowrap}
+.cechy .moc{border-color:var(--akcent);color:var(--akcent);font-weight:700}
+.nawiguj{justify-self:start;margin-top:8px;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;
+  border-radius:22px;background:var(--akcent);color:light-dark(#fff,#06120d);font-weight:700;font-size:16px;text-decoration:none}
+footer{color:var(--cichy);font-size:14px;margin-top:22px}
+footer a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wiersz">
+    <h1>Ładowarki w pobliżu</h1>
+    <button id="odswiez" type="button">Odśwież</button>
+  </div>
+  <p id="podsumowanie">Ustalam Twoje położenie…</p>
+</header>
+<main>
+  <p id="komunikat" role="status"></p>
+  <ul id="lista"></ul>
+  <footer>
+    <p id="stopka">Dane: Ewidencja Infrastruktury Paliw Alternatywnych (EIPA), Urząd Dozoru Technicznego.</p>
+    <p>Pokazywane są ogólnodostępne ładowarki zgłoszone do EIPA. Twoje położenie zostaje w telefonie i nie jest nigdzie wysyłane.</p>
+  </footer>
+</main>
+<script>
+{
+  const PROMIEN_KM = 15;
+  const el = id => document.getElementById(id);
+  const lista = el('lista'), komunikat = el('komunikat'), podsumowanie = el('podsumowanie'),
+        przycisk = el('odswiez'), stopka = el('stopka');
+  let bazy = null, polozenie = null;
+
+  const liczbaPL = (x, miejsc) => x.toLocaleString('pl-PL', {minimumFractionDigits: miejsc, maximumFractionDigits: miejsc});
+
+  function odmiana(n, jeden, kilka, wiele) {
+    const d = n % 10, s = n % 100;
+    if (n === 1) return jeden;
+    if (d >= 2 && d <= 4 && !(s >= 12 && s <= 14)) return kilka;
+    return wiele;
+  }
+
+  function odleglosc(lat1, lon1, lat2, lon2) {
+    const rad = Math.PI / 180, R = 6371;
+    const a = Math.sin((lat2 - lat1) * rad / 2) ** 2 +
+              Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin((lon2 - lon1) * rad / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  function pokazKomunikat(tekst, ostrzezenie) {
+    komunikat.textContent = tekst || '';
+    komunikat.className = ostrzezenie ? 'ostrz' : '';
+  }
+
+  function element(znacznik, klasa, tekst) {
+    const e = document.createElement(znacznik);
+    if (klasa) e.className = klasa;
+    if (tekst !== undefined) e.textContent = tekst;
+    return e;
+  }
+
+  function wiersz(b) {
+    const li = document.createElement('li');
+    const odl = element('div', 'odl');
+    odl.append(element('b', '', liczbaPL(b.km, b.km < 10 ? 1 : 0)), element('span', '', 'km'));
+    const op = element('div', b.o ? 'op' : 'op brak', b.o || 'Operator nie podany');
+    const adres = [b.a, [b.k, b.c].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+    const gdzie = element('div', 'gdzie', [b.n, adres].filter(Boolean).join(' · ') || 'Brak adresu w danych');
+    const cechy = element('div', 'cechy');
+    if (b.p != null) cechy.append(element('span', 'moc', 'do ' + liczbaPL(b.p, b.p % 1 ? 1 : 0) + ' kW'));
+    (b.z || []).forEach(z => cechy.append(element('span', '', z)));
+    if (b.pts) cechy.append(element('span', '', b.pts + ' ' + odmiana(b.pts, 'punkt', 'punkty', 'punktów')));
+    const a = element('a', 'nawiguj', 'Nawiguj');
+    a.href = 'https://maps.apple.com/?daddr=' + encodeURIComponent(b.lat + ',' + b.lon) + '&dirflg=d';
+    a.setAttribute('aria-label', 'Nawiguj do: ' + (b.o || b.n || 'ładowarka'));
+    li.append(odl, op, gdzie, cechy, a);
+    return li;
+  }
+
+  function rysuj() {
+    if (!bazy || !polozenie) return;
+    const {latitude: lat, longitude: lon} = polozenie.coords;
+    const wszystkie = bazy.map(b => ({...b, km: odleglosc(lat, lon, b.lat, b.lon)})).sort((x, y) => x.km - y.km);
+    const blisko = wszystkie.filter(b => b.km <= PROMIEN_KM);
+    lista.replaceChildren(...blisko.map(wiersz));
+    podsumowanie.replaceChildren();
+    if (blisko.length) {
+      const operatorzy = new Set(blisko.map(b => b.o).filter(Boolean)).size;
+      podsumowanie.append(element('b', '', String(blisko.length)), ' ' +
+        odmiana(blisko.length, 'lokalizacja', 'lokalizacje', 'lokalizacji') + ' w promieniu ' + PROMIEN_KM + ' km' +
+        (operatorzy ? ', ' + operatorzy + ' ' + odmiana(operatorzy, 'operator', 'operatorów', 'operatorów') : ''));
+      pokazKomunikat('');
+    } else {
+      podsumowanie.textContent = 'Brak ładowarek w promieniu ' + PROMIEN_KM + ' km';
+      const n = wszystkie[0];
+      pokazKomunikat(n ? 'Najbliższa ładowarka w danych EIPA: ' + liczbaPL(n.km, 0) + ' km stąd' +
+        (n.c ? ', ' + n.c : '') + (n.o ? ' (operator: ' + n.o + ')' : '') + '.' : 'Brak danych o ładowarkach.');
+    }
+  }
+
+  async function wczytajDane() {
+    try {
+      const odp = await fetch('dane/ladowarki.json?t=' + Date.now(), {cache: 'no-store'});
+      if (!odp.ok) throw new Error('HTTP ' + odp.status);
+      const dane = await odp.json();
+      bazy = (dane.sites || []).filter(b => typeof b.lat === 'number' && typeof b.lon === 'number');
+      const kiedy = dane.generated ? new Date(dane.generated) : null;
+      stopka.textContent = 'Dane: Ewidencja Infrastruktury Paliw Alternatywnych (EIPA), Urząd Dozoru Technicznego. ' +
+        bazy.length + ' lokalizacji w Polsce' +
+        (kiedy && !isNaN(kiedy) ? ', stan z ' + kiedy.toLocaleDateString('pl-PL', {day: 'numeric', month: 'long', year: 'numeric'}) : '') + '.';
+      rysuj();
+    } catch (blad) {
+      podsumowanie.textContent = 'Brak danych o ładowarkach';
+      pokazKomunikat('Nie udało się wczytać danych o ładowarkach (' + blad.message + '). Sprawdź połączenie z internetem i dotknij „Odśwież”.', true);
+    }
+  }
+
+  function ustalPolozenie() {
+    if (!('geolocation' in navigator)) {
+      podsumowanie.textContent = 'Brak dostępu do położenia';
+      pokazKomunikat('Ta przeglądarka nie udostępnia położenia.', true);
+      return;
+    }
+    przycisk.disabled = true;
+    if (!polozenie) podsumowanie.textContent = 'Ustalam Twoje położenie…';
+    navigator.geolocation.getCurrentPosition(p => {
+      polozenie = p;
+      przycisk.disabled = false;
+      rysuj();
+    }, blad => {
+      przycisk.disabled = false;
+      podsumowanie.textContent = 'Nie znam Twojego położenia';
+      pokazKomunikat(blad.code === 1
+        ? 'Brak zgody na położenie. W iPhonie: Ustawienia → Prywatność i ochrona → Usługi lokalizacji → Witryny Safari → „Gdy używam aplikacji”. Potem dotknij „Odśwież”.'
+        : 'Nie udało się ustalić położenia. Wyjdź na otwartą przestrzeń albo włącz Wi-Fi i dotknij „Odśwież”.', true);
+    }, {enableHighAccuracy: true, timeout: 20000, maximumAge: 60000});
+  }
+
+  przycisk.addEventListener('click', () => { if (!bazy) wczytajDane(); ustalPolozenie(); });
+  wczytajDane();
+  ustalPolozenie();
+}
+</script>
+</body>
+</html>

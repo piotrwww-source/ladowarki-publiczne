@@ -1,0 +1,7 @@
+Diagnostyka pobrania danych EIPA, czas (UTC): 2026-12-13T17:33:22Z
+Adres: https://eipa.udt.gov.pl/static/datex/datex_energy.xml
+
+Próba 1: błąd pobierania: HTTPError: HTTP Error 404: Not Found
+Próba 2: błąd pobierania: HTTPError: HTTP Error 404: Not Found
+Próba 3: błąd pobierania: HTTPError: HTTP Error 404: Not Found
+BŁĄD: Nie udało się pobrać danych EIPA: HTTP Error 404: Not Found

@@ -1,4 +1,4 @@
-Diagnostyka pobrania danych EIPA, czas (UTC): 2026-12-13T19:23:29Z
+Diagnostyka pobrania danych EIPA, czas (UTC): 2026-12-13T19:24:22Z
 Źródło: https://eipa.udt.gov.pl/reader/export-data/<plik>/<klucz> (klucz z sekretu EIPA_KLUCZ)
 
 operator: HTTP 200, typ: application/json, bajtów: 105538

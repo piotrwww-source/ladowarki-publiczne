@@ -122,7 +122,9 @@ footer a{color:inherit}
     odl.append(element('b', '', liczbaPL(b.km, b.km < 10 ? 1 : 0)), element('span', '', 'km'));
     const op = element('div', b.o ? 'op' : 'op brak', b.o || 'Operator nie podany');
     const adres = [b.a, [b.k, b.c].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-    const gdzie = element('div', 'gdzie', [b.n, adres].filter(Boolean).join(' · ') || 'Brak adresu w danych');
+    // Wiele baz ma za nazwę po prostu swój adres - wtedy nie powtarzamy go dwa razy.
+    const nazwa = (b.n && !(b.k && b.n.includes(b.k)) && !(b.a && b.n.startsWith(b.a))) ? b.n : '';
+    const gdzie = element('div', 'gdzie', [nazwa, adres].filter(Boolean).join(' · ') || 'Brak adresu w danych');
     const cechy = element('div', 'cechy');
     if (b.p != null) cechy.append(element('span', 'moc', 'do ' + liczbaPL(b.p, b.p % 1 ? 1 : 0) + ' kW'));
     (b.z || []).forEach(z => cechy.append(element('span', '', z)));

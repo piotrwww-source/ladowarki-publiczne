@@ -1,9 +1,13 @@
 name: Pobierz dane EIPA
 
-# Na razie automat uruchamia się tylko ręcznie (przycisk "Run workflow" w zakładce Actions).
-# Harmonogram (raz na dobę) wróci, gdy źródło danych EIPA będzie potwierdzone.
+# Kiedy automat się uruchamia:
+# - ręcznie (przycisk "Run workflow" w zakładce Actions),
+# - raz na dobę w nocy (to także utrzymuje konto EIPA, które wygasa po 30 dniach bez pobrań).
+# Jedno uruchomienie = 5 pobrań plików statycznych z EIPA (limit: 10 na godzinę).
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * *"
 
 permissions:
   contents: write

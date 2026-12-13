@@ -1,4 +1,4 @@
-Diagnostyka pobrania danych EIPA, czas (UTC): 2026-12-13T19:22:45Z
+Diagnostyka pobrania danych EIPA, czas (UTC): 2026-12-13T19:23:29Z
 Źródło: https://eipa.udt.gov.pl/reader/export-data/<plik>/<klucz> (klucz z sekretu EIPA_KLUCZ)
 
 operator: HTTP 200, typ: application/json, bajtów: 105538
@@ -86,4 +86,4 @@ Pięć przykładowych rekordów po przetworzeniu:
   {"lat": 52.27896, "lon": 19.39442, "o": "GreenWay Polska Sp. z o.o. (GreenWay PL)", "n": "(moved to Solid) Hotel Dwór Sójki Kutno", "a": "Sójki 1", "c": "Sójki", "k": "99-300", "p": null, "pts": 0, "z": []}
   {"lat": 53.38233, "lon": 14.66446, "o": "GreenWay Polska Sp. z o.o.", "n": "PH Szczecin Struga", "a": "Andrzeja Struga 28", "c": "Szczecin", "k": "70-784", "p": 100.0, "pts": 2, "z": ["CCS"]}
 
-Zapisano dane/ladowarki.json: 5919 lokalizacji.
+Dane bez zmian względem poprzedniego pobrania - pliku z danymi nie ruszam.

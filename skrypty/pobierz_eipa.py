@@ -291,8 +291,171 @@ def zbuduj(operatorzy, bazy, stacje, punkty, zlacza_po_id):
     return wynik, licz, surowe_zlacza
 
 
+def czas(x):
+    """Tekst ISO 8601 z EIPA -> datetime ze strefą (albo None)."""
+    try:
+        t = datetime.datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    if t.tzinfo is None:
+        return None
+    return t
+
+
+def wiek(t, wzgledem):
+    """Przedział wieku znacznika czasu (do statystyk)."""
+    if t is None:
+        return "brak lub nieczytelny"
+    sekund = (wzgledem - t).total_seconds()
+    for granica, opis in ((-60, "w przyszłości"), (15 * 60, "do 15 min"), (3600, "15 min - 1 h"),
+                          (6 * 3600, "1-6 h"), (24 * 3600, "6-24 h"), (7 * 86400, "1-7 dni"),
+                          (30 * 86400, "7-30 dni")):
+        if granica < 0 and sekund < granica:
+            return opis
+        if granica > 0 and sekund < granica:
+            return opis
+    return "ponad 30 dni"
+
+
+def rozpoznaj_dynamiczne(operatorzy, bazy, stacje, punkty):
+    """ETAP 1 (tylko rozpoznanie): pobiera plik dynamic z EIPA i wypisuje
+    do diagnostyki jego statystyki. Niczego nie zapisuje dla strony.
+    Znaczenie pól wg https://eipa.udt.gov.pl/reader/docs:
+    status.availability: 1 = dostępne, 0 = niedostępne;
+    status.status: 1 = wolny, 0 = zajęty. Brak pola = brak danych."""
+    log("=== ROZPOZNANIE PLIKU DYNAMICZNEGO (etap 1, strona bez zmian) ===")
+    dane = pobierz("dynamic")
+    if isinstance(dane, dict):
+        log(f"Klucze najwyższego poziomu: {list(dane)[:10]}; generated: {dane.get('generated')!r}")
+    lista = rekordy(dane, "dynamic")
+    teraz = datetime.datetime.now(datetime.timezone.utc)
+    wygenerowano = czas(dane.get("generated")) if isinstance(dane, dict) else None
+    log(f"Rekordów: {len(lista)}. Wiek pliku (generated): {wiek(wygenerowano, teraz)}")
+    for r in lista[:3]:
+        log(f"Próbka rekordu: {json.dumps(r, ensure_ascii=False)[:800]}")
+
+    # Powiązania: punkt -> stacja -> baza -> operator.
+    punkt_po_id = {p.get("id"): p for p in punkty}
+    stacja_po_id = {s.get("id"): s for s in stacje}
+    baza_po_id = {b.get("id"): b for b in bazy}
+    op_po_id = {o.get("id"): o for o in operatorzy}
+
+    def operator_punktu(punkt_id):
+        p = punkt_po_id.get(punkt_id) or {}
+        s = stacja_po_id.get(p.get("station_id")) or {}
+        b = baza_po_id.get(s.get("pool_id")) or {}
+        op = op_po_id.get(b.get("operator_id")) or {}
+        return tekst(b.get("operator_name")) or tekst(op.get("short_name")) or tekst(op.get("name")) or "(nieznany)"
+
+    def czynny_elektryczny(punkt_id):
+        p = punkt_po_id.get(punkt_id) or {}
+        s = stacja_po_id.get(p.get("station_id")) or {}
+        return s.get("type") == "E" and not s.get("suspended")
+
+    licz = collections.Counter()
+    pary = collections.Counter()
+    klucze_statusu = collections.Counter()
+    wiek_statusu = collections.Counter()
+    wiek_ceny = collections.Counter()
+    jednostki = collections.Counter()
+    ceny_na_punkt = collections.Counter()
+    ceny_wg_jednostki = collections.defaultdict(list)
+    literaly = collections.Counter()
+    op_wszystkie = collections.Counter()
+    op_ze_statusem = collections.Counter()
+    op_z_cena = collections.Counter()
+    op_status_swiezy = collections.Counter()
+
+    for r in lista:
+        if not isinstance(r, dict):
+            licz["rekordy nie będące obiektem"] += 1
+            continue
+        pid = r.get("point_id")
+        if pid in punkt_po_id:
+            licz["point_id znaleziony w point.json"] += 1
+        else:
+            licz["point_id NIEZNALEZIONY w point.json"] += 1
+        czynny = czynny_elektryczny(pid)
+        if czynny:
+            licz["punkty czynnych stacji elektrycznych"] += 1
+        op = operator_punktu(pid)
+        if czynny:
+            op_wszystkie[op] += 1
+
+        st = r.get("status")
+        if isinstance(st, dict):
+            licz["z obiektem status"] += 1
+            for k in st:
+                klucze_statusu[k] += 1
+            pary[f"availability={st.get('availability', '(brak)')!r}, status={st.get('status', '(brak)')!r}"] += 1
+            w = wiek(czas(st.get("ts")), teraz)
+            wiek_statusu[w] += 1
+            if czynny:
+                op_ze_statusem[op] += 1
+                if w in ("do 15 min", "15 min - 1 h"):
+                    op_status_swiezy[op] += 1
+        elif st is None:
+            licz["bez statusu (brak pola lub null)"] += 1
+        else:
+            licz[f"status w nieznanej postaci: {type(st).__name__}"] += 1
+
+        ceny = r.get("prices")
+        if isinstance(ceny, list) and ceny:
+            licz["z co najmniej jedną ceną"] += 1
+            ceny_na_punkt[len(ceny)] += 1
+            if czynny:
+                op_z_cena[op] += 1
+            for c in ceny:
+                if not isinstance(c, dict):
+                    licz["cena nie będąca obiektem"] += 1
+                    continue
+                j = tekst(c.get("unit")) or "(brak jednostki)"
+                jednostki[j] += 1
+                wartosc = liczba(c.get("price"))
+                if wartosc is None:
+                    licz["cena nieczytelna"] += 1
+                else:
+                    ceny_wg_jednostki[j].append(wartosc)
+                if tekst(c.get("literal")):
+                    literaly[tekst(c.get("literal"))[:120]] += 1
+                wiek_ceny[wiek(czas(c.get("ts")), teraz)] += 1
+        else:
+            licz["bez cen"] += 1
+
+    log("Liczniki:")
+    for k, v in sorted(licz.items()):
+        log(f"  {k}: {v}")
+    log("Pola w obiekcie status (nazwa: ile razy):")
+    for k, v in klucze_statusu.most_common():
+        log(f"  {k}: {v}")
+    log("Pary wartości (surowe, z typem) availability / status:")
+    for k, v in pary.most_common(20):
+        log(f"  {k}: {v}")
+    log("Wiek znacznika ts w statusie:")
+    for k, v in wiek_statusu.most_common():
+        log(f"  {k}: {v}")
+    log("Liczba cen na punkt (liczba cen: punktów):")
+    for k, v in sorted(ceny_na_punkt.items()):
+        log(f"  {k}: {v}")
+    log("Jednostki cen:")
+    for k, v in jednostki.most_common():
+        w = sorted(ceny_wg_jednostki.get(k, []))
+        zakres = f" (zł: najmniejsza {w[0]}, środkowa {w[len(w) // 2]}, największa {w[-1]})" if w else ""
+        log(f"  {k}: {v}{zakres}")
+    log("Wiek znacznika ts w cenach:")
+    for k, v in wiek_ceny.most_common():
+        log(f"  {k}: {v}")
+    log("Najczęstsze opisy w polu literal:")
+    for k, v in literaly.most_common(10):
+        log(f"  {v} x {k}")
+    log("Operatorzy (punkty czynnych stacji: wszystkie / ze statusem / status do 1 h / z ceną):")
+    for op, ile in op_wszystkie.most_common(30):
+        log(f"  {op}: {ile} / {op_ze_statusem[op]} / {op_status_swiezy[op]} / {op_z_cena[op]}")
+    log()
+
+
 def main():
-    teraz = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    teraz =datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     log(f"Diagnostyka pobrania danych EIPA, czas (UTC): {teraz}")
     log("Źródło: https://eipa.udt.gov.pl/reader/export-data/<plik>/<klucz> (klucz z sekretu EIPA_KLUCZ)")
     log()
@@ -362,6 +525,13 @@ def main():
                       f, ensure_ascii=False, separators=(",", ":"))
             f.write("\n")
         log(f"Zapisano {PLIK_DANYCH}: {len(wynik)} lokalizacji.")
+    log()
+    # Rozpoznanie pliku dynamicznego: błąd tutaj nie wpływa na dane strony.
+    try:
+        rozpoznaj_dynamiczne(operatorzy, bazy, stacje, punkty)
+    except Exception as blad:  # noqa: BLE001
+        log(f"Rozpoznanie pliku dynamicznego nieudane (dane strony nie są tym dotknięte): "
+            f"{type(blad).__name__}: {blad}")
     zapisz_diagnostyke()
     zapisz_stan(True, "Dane pobrane poprawnie.", len(wynik))
     return 0

@@ -48,7 +48,7 @@ main{max-width:760px;margin:0 auto;
 #komunikat:empty{display:none}
 #lista{list-style:none;margin:0;padding:0}
 #lista li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 14px;padding:16px 0;border-bottom:1px solid var(--kreska)}
-.odl{grid-row:1 / span 4;align-self:start;text-align:center;background:var(--plama);border-radius:12px;padding:10px 4px}
+.odl{grid-row:1 / span 5;align-self:start;text-align:center;background:var(--plama);border-radius:12px;padding:10px 4px}
 .odl b{display:block;font-size:24px;line-height:1.05;font-weight:700;color:var(--akcent)}
 .odl span{font-size:13px;color:var(--cichy)}
 .op{font-size:19px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
@@ -57,6 +57,10 @@ main{max-width:760px;margin:0 auto;
 .cechy{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .cechy span{font-size:14px;border:1px solid var(--kreska);border-radius:8px;padding:2px 8px;white-space:nowrap}
 .cechy .moc{border-color:var(--akcent);color:var(--akcent);font-weight:700}
+.cena{font-size:16px;margin-top:2px}
+.cena b{font-weight:700}
+.cena.brak,.cena small{color:var(--cichy)}
+.cena small{font-size:14px}
 .nawiguj{justify-self:start;margin-top:8px;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;
   border-radius:22px;background:var(--akcent);color:light-dark(#fff,#06120d);font-weight:700;font-size:16px;text-decoration:none}
 footer{color:var(--cichy);font-size:14px;margin-top:22px}
@@ -77,6 +81,7 @@ footer a{color:inherit}
   <ul id="lista"></ul>
   <footer>
     <p id="stopka">Dane: Ewidencja Infrastruktury Paliw Alternatywnych (EIPA), Urząd Dozoru Technicznego.</p>
+    <p>Ceny pochodzą z EIPA i podają je operatorzy, dla klientów bez umowy z operatorem. Opłata za czas bywa naliczana dopiero po pewnym czasie postoju, a w aplikacji operatora cena może być inna. Szczegóły zawsze u operatora.</p>
     <p>Pokazywane są ogólnodostępne ładowarki zgłoszone do EIPA. Twoje położenie zostaje w telefonie i nie jest nigdzie wysyłane.</p>
   </footer>
 </main>
@@ -116,6 +121,25 @@ footer a{color:inherit}
     return e;
   }
 
+  const zl = x => liczbaPL(x, 2);
+  const zakres = (z, jedn) => (z[0] === z[1] ? zl(z[0]) : zl(z[0]) + '–' + zl(z[1])) + ' zł/' + jedn;
+
+  // Cena z pliku dynamicznego EIPA (wpisy z najnowszą datą, wartości spoza
+  // rozsądnych przedziałów odrzucone w skrypcie). Brak ceny = brak w EIPA.
+  function cenaWiersz(b) {
+    if (!b.ck && !b.cm) return element('div', 'cena brak', 'Cena: brak w EIPA, sprawdź u operatora');
+    const d = element('div', 'cena');
+    d.append('Cena: ');
+    if (b.ck) d.append(element('b', '', zakres(b.ck, 'kWh')));
+    if (b.cm) d.append((b.ck ? ' + ' : '') + 'za czas ' + zakres(b.cm, 'min'));
+    if (b.cd) {
+      const kiedy = new Date(b.cd + 'T12:00:00Z');
+      if (!isNaN(kiedy) && Date.now() - kiedy > 365 * 864e5)
+        d.append(' ', element('small', '', '(cena z ' + kiedy.getFullYear() + ' r., może być nieaktualna)'));
+    }
+    return d;
+  }
+
   function wiersz(b) {
     const li = document.createElement('li');
     const odl = element('div', 'odl');
@@ -129,10 +153,11 @@ footer a{color:inherit}
     if (b.p != null) cechy.append(element('span', 'moc', 'do ' + liczbaPL(b.p, b.p % 1 ? 1 : 0) + ' kW'));
     (b.z || []).forEach(z => cechy.append(element('span', '', z)));
     if (b.pts) cechy.append(element('span', '', b.pts + ' ' + odmiana(b.pts, 'punkt', 'punkty', 'punktów')));
+    li.append(odl, op, gdzie, cechy, cenaWiersz(b));
     const a = element('a', 'nawiguj', 'Nawiguj');
     a.href = 'https://maps.apple.com/?daddr=' + encodeURIComponent(b.lat + ',' + b.lon) + '&dirflg=d';
     a.setAttribute('aria-label', 'Nawiguj do: ' + (b.o || b.n || 'ładowarka'));
-    li.append(odl, op, gdzie, cechy, a);
+    li.append(a);
     return li;
   }
 

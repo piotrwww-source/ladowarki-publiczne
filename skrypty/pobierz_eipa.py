@@ -194,8 +194,52 @@ def blad_koncowy(komunikat, ile_starych):
     return 1
 
 
-def zbuduj(operatorzy, bazy, stacje, punkty, zlacza_po_id):
+# Ceny spoza tych przedziałów uznajemy za błąd w danych operatora i pomijamy.
+CENA_KWH = (0.5, 6.0)
+CENA_MIN = (0.05, 3.0)
+OKNO_CEN = datetime.timedelta(hours=1)
+
+
+def ceny_punktow(dynamiczne, licz):
+    """Plik dynamic -> {point_id: {"kWh": [ceny], "min": [ceny], "ts": najnowszy czas}}.
+    Lista cen punktu bywa historią (te same ceny z kolejnymi datami), więc dla
+    każdej jednostki bierzemy tylko wpisy z najnowszą datą (w oknie 1 h - kilka
+    cen podanych naraz, np. różne moce). Wpisy bez daty tylko wtedy, gdy żaden
+    wpis tej jednostki nie ma daty."""
+    wynik = {}
+    for r in dynamiczne:
+        if not isinstance(r, dict) or not isinstance(r.get("prices"), list):
+            continue
+        punkt = {}
+        for jednostka, (od, do) in (("kWh", CENA_KWH), ("min", CENA_MIN)):
+            wpisy = []
+            for c in r["prices"]:
+                if isinstance(c, dict) and tekst(c.get("unit")) == jednostka:
+                    wpisy.append((czas(c.get("ts")), liczba(c.get("price"))))
+            if not wpisy:
+                continue
+            daty = [t for t, _ in wpisy if t is not None]
+            if daty:
+                najnowsza = max(daty)
+                wybrane = [v for t, v in wpisy if t is not None and t >= najnowsza - OKNO_CEN]
+            else:
+                najnowsza = None
+                wybrane = [v for _, v in wpisy]
+            dobre = [v for v in wybrane if v is not None and od <= v <= do]
+            if len(dobre) < len(wybrane):
+                licz[f"ceny {jednostka} odrzucone (poza {od}-{do} zł albo nieczytelne)"] += len(wybrane) - len(dobre)
+            if dobre:
+                punkt[jednostka] = dobre
+                if najnowsza and (punkt.get("ts") is None or najnowsza > punkt["ts"]):
+                    punkt["ts"] = najnowsza
+        if punkt.get("kWh") or punkt.get("min"):
+            wynik[r.get("point_id")] = punkt
+    return wynik
+
+
+def zbuduj(operatorzy, bazy, stacje, punkty, zlacza_po_id, ceny=None):
     """Łączy cztery pliki EIPA w listę lokalizacji dla strony."""
+    ceny = ceny or {}
     op_po_id = {o.get("id"): o for o in operatorzy}
     licz = collections.Counter()
 
@@ -214,6 +258,7 @@ def zbuduj(operatorzy, bazy, stacje, punkty, zlacza_po_id):
 
     # Punkty ładowania: liczba, moc i złącza na bazę.
     ile_punktow = collections.Counter()
+    ceny_bazy = collections.defaultdict(lambda: {"kWh": [], "min": [], "ts": None})
     moc = {}
     zlacza = collections.defaultdict(set)
     surowe_zlacza = collections.Counter()
@@ -223,7 +268,14 @@ def zbuduj(operatorzy, bazy, stacje, punkty, zlacza_po_id):
             licz["punkty spoza czynnych stacji elektrycznych (pominięte)"] += 1
             continue
         ile_punktow[baza_id] += 1
-        moce = [liczba(z.get("power")) for z in (p.get("connectors") or []) if isinstance(z, dict)]
+        cp = ceny.get(p.get("id"))
+        if cp:
+            cb = ceny_bazy[baza_id]
+            cb["kWh"] += cp.get("kWh", [])
+            cb["min"] += cp.get("min", [])
+            if cp.get("ts") and (cb["ts"] is None or cp["ts"] > cb["ts"]):
+                cb["ts"] = cp["ts"]
+        moce =[liczba(z.get("power")) for z in (p.get("connectors") or []) if isinstance(z, dict)]
         moce += [liczba(r.get("power")) for r in (p.get("charging_solutions") or []) if isinstance(r, dict)]
         moce = [m for m in moce if m is not None and m > 0]
         if moce and max(moce) > moc.get(baza_id, 0):
@@ -276,6 +328,15 @@ def zbuduj(operatorzy, bazy, stacje, punkty, zlacza_po_id):
             numer = ""
         ulica = " ".join(x for x in (tekst(b.get("street")), numer, dodatek) if x)
         m = moc.get(b.get("id"))
+        cb = ceny_bazy.get(b.get("id"))
+        cena = {}
+        if cb:
+            if cb["kWh"]:
+                cena["ck"] = [round(min(cb["kWh"]), 2), round(max(cb["kWh"]), 2)]
+            if cb["min"]:
+                cena["cm"] = [round(min(cb["min"]), 2), round(max(cb["min"]), 2)]
+            if cena and cb["ts"]:
+                cena["cd"] = cb["ts"].strftime("%Y-%m-%d")
         wynik.append({
             "lat": round(szer, 5),
             "lon": round(dlug, 5),
@@ -287,6 +348,7 @@ def zbuduj(operatorzy, bazy, stacje, punkty, zlacza_po_id):
             "p": round(m, 1) if m else None,
             "pts": ile_punktow.get(b.get("id"), 0),
             "z": sorted(zlacza.get(b.get("id"), ())),
+            **cena,
         })
     wynik.sort(key=lambda r: (r["lat"], r["lon"], r["n"], r["o"]))
     return wynik, licz, surowe_zlacza
@@ -318,14 +380,13 @@ def wiek(t, wzgledem):
     return "ponad 30 dni"
 
 
-def rozpoznaj_dynamiczne(operatorzy, bazy, stacje, punkty):
+def rozpoznaj_dynamiczne(operatorzy, bazy, stacje, punkty, dane):
     """ETAP 1 (tylko rozpoznanie): pobiera plik dynamic z EIPA i wypisuje
     do diagnostyki jego statystyki. Niczego nie zapisuje dla strony.
     Znaczenie pól wg https://eipa.udt.gov.pl/reader/docs:
     status.availability: 1 = dostępne, 0 = niedostępne;
     status.status: 1 = wolny, 0 = zajęty. Brak pola = brak danych."""
-    log("=== ROZPOZNANIE PLIKU DYNAMICZNEGO (etap 1, strona bez zmian) ===")
-    dane = pobierz("dynamic")
+    log("=== ROZPOZNANIE PLIKU DYNAMICZNEGO (statystyki) ===")
     if isinstance(dane, dict):
         log(f"Klucze najwyższego poziomu: {list(dane)[:10]}; generated: {dane.get('generated')!r}")
     lista = rekordy(dane, "dynamic")
@@ -585,8 +646,19 @@ def main():
     zlacza_po_id = slownik_zlaczy(surowe["dictionary"])
     log()
 
+    # Plik dynamiczny (ceny). Jego brak nie blokuje aktualizacji reszty danych:
+    # wtedy strona zachowuje ceny z poprzedniego pobrania.
+    dynamiczne_surowe, ceny, licz_cen = None, None, collections.Counter()
     try:
-        wynik, licz, surowe_zlacza = zbuduj(operatorzy, bazy, stacje, punkty, zlacza_po_id)
+        dynamiczne_surowe = pobierz("dynamic")
+        ceny = ceny_punktow(rekordy(dynamiczne_surowe, "dynamic"), licz_cen)
+        log(f"Ceny: punktów z poprawną ceną {len(ceny)}")
+    except Exception as blad:  # noqa: BLE001
+        log(f"Plik dynamiczny niedostępny ({type(blad).__name__}: {blad}) - ceny zostają z poprzedniego pobrania.")
+    log()
+
+    try:
+        wynik, licz, surowe_zlacza = zbuduj(operatorzy, bazy, stacje, punkty, zlacza_po_id, ceny)
     except Exception as blad:  # noqa: BLE001
         return blad_koncowy(f"Nie udało się przetworzyć danych EIPA: {type(blad).__name__}: {blad}.", ile_starych)
 
@@ -607,6 +679,21 @@ def main():
     log("Najczęstsi operatorzy (nazwa pokazywana na stronie: liczba lokalizacji):")
     for nazwa, ile in collections.Counter(r["o"] or "(brak)" for r in wynik).most_common(30):
         log(f"  {nazwa}: {ile}")
+    if ceny is None and stare:
+        stare_ceny = {(s.get("lat"), s.get("lon"), s.get("n"), s.get("o")): s for s in stare.get("sites", [])}
+        przeniesione = 0
+        for r in wynik:
+            s = stare_ceny.get((r["lat"], r["lon"], r["n"], r["o"]))
+            if s:
+                for k in ("ck", "cm", "cd"):
+                    if k in s:
+                        r[k] = s[k]
+                przeniesione += 1 if ("ck" in s or "cm" in s) else 0
+        log(f"Ceny przeniesione z poprzedniego pobrania: {przeniesione} lokalizacji")
+    for k, v in sorted(licz_cen.items()):
+        log(f"  {k}: {v}")
+    log(f"  lokalizacje z ceną za kWh: {sum(1 for r in wynik if 'ck' in r)}, z opłatą za minutę: {sum(1 for r in wynik if 'cm' in r)}")
+    log(f"  lokalizacje z ceną starszą niż rok: {sum(1 for r in wynik if r.get('cd', '9999') < (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=365)).strftime('%Y-%m-%d'))}")
     log("Pięć przykładowych rekordów po przetworzeniu:")
     for r in wynik[:: max(1, len(wynik) // 5)][:5]:
         log("  " + json.dumps(r, ensure_ascii=False))
@@ -629,7 +716,8 @@ def main():
     log()
     # Rozpoznanie pliku dynamicznego: błąd tutaj nie wpływa na dane strony.
     try:
-        rozpoznaj_dynamiczne(operatorzy, bazy, stacje, punkty)
+        if dynamiczne_surowe is not None:
+            rozpoznaj_dynamiczne(operatorzy, bazy, stacje, punkty, dynamiczne_surowe)
     except Exception as blad:  # noqa: BLE001
         log(f"Rozpoznanie pliku dynamicznego nieudane (dane strony nie są tym dotknięte): "
             f"{type(blad).__name__}: {blad}")

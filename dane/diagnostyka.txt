@@ -1,13 +1,13 @@
-Diagnostyka pobrania danych EIPA, czas (UTC): 2026-12-13T18:11:39Z
+Diagnostyka pobrania danych EIPA, czas (UTC): 2026-12-13T19:22:45Z
 Źródło: https://eipa.udt.gov.pl/reader/export-data/<plik>/<klucz> (klucz z sekretu EIPA_KLUCZ)
 
 operator: HTTP 200, typ: application/json, bajtów: 105538
-pool: HTTP 200, typ: application/json, bajtów: 6648525
-station: HTTP 200, typ: application/json, bajtów: 2451444
-point: HTTP 200, typ: application/json, bajtów: 4924659
+pool: HTTP 200, typ: application/json, bajtów: 6642870
+station: HTTP 200, typ: application/json, bajtów: 2449196
+point: HTTP 200, typ: application/json, bajtów: 4917995
 dictionary: HTTP 200, typ: application/json, bajtów: 5998
 
-Rekordów: operatorzy 515, bazy 6124, stacje 7525, punkty 15362
+Rekordów: operatorzy 515, bazy 6117, stacje 7518, punkty 15341
 Pierwszy rekord pliku operator: {"id": 4, "name": "EV PLUS Spółka z ograniczoną odpowiedzialnością", "code": "PL-GJC", "phone": "(pominięte)", "email": "(pominięte)", "website": "http://evplus.com.pl", "short_name": "EV PLUS Sp. z o.o.", "type": 1, "country": "pl"}
 Pierwszy rekord pliku pool: {"operator_id": 4, "charging": true, "refilling": false, "h2refilling": false, "features": ["energy"], "legalized": true, "filling": false, "code": "PL-GJC-PEVP01001", "id": 240, "name": "Business Garden Wrocław EV+", "latitude": 51.116886, "longitude": 16.99725, "elevation": 997, "street": "ul. Legnicka", "house_number": "48G-H", "postal_code": "54-202", "city": "Wrocław", "operating_hours": [{"weekday": 1, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 2, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 3, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 4, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 5, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 6, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 7, "from_time": "00:00", "to_time": "23:59"}], "closing_hours": [], "images": [], "ts": "2019-04-25T11:46:25+02:00"}
 Pierwszy rekord pliku station: {"authentication_methods": [0, 32], "pool_id": 240, "payment_methods": [1, 2], "longitude": 16.99725, "latitude": 51.116886, "suspended": false, "id": 1153, "type": "E", "images": [], "ts": "2026-04-08T10:25:47+02:00", "location": {"province": "dolnośląskie", "district": "Wrocław", "community": "Wrocław", "city": "Wrocław"}}
@@ -15,24 +15,24 @@ Pierwszy rekord pliku point: {"gas_connector_interfaces": [], "hydrogen_refill_s
 Słownik złączy: 34 pozycji. Próbka surowego wpisu: [{"id": 1, "name": "DOMESTIC-A", "description": "Standard/domowy, typ A"}, {"id": 2, "name": "DOMESTIC-B", "description": "Standard/domowy, typ B"}]
 
 Liczniki przetwarzania:
-  bazy bez czynnej stacji elektrycznej (pominięte): 131
+  bazy bez czynnej stacji elektrycznej (pominięte): 126
   bazy bez ładowania elektrycznego (pominięte): 72
-  bazy: legalized=True: 6124
-  bazy: wszystkie: 6124
-  punkty spoza czynnych stacji elektrycznych (pominięte): 527
-  stacje elektryczne zawieszone (pominięte): 154
-  stacje: typ E: 7452
+  bazy: legalized=True: 6117
+  bazy: wszystkie: 6117
+  punkty spoza czynnych stacji elektrycznych (pominięte): 512
+  stacje elektryczne zawieszone (pominięte): 149
+  stacje: typ E: 7445
   stacje: typ G: 61
   stacje: typ H: 12
-Lokalizacji dla strony: 5921
-  z nazwą operatora: 5921
-  z adresem: 5921
-  z mocą: 5816
-  z co najmniej jednym punktem: 5914
+Lokalizacji dla strony: 5919
+  z nazwą operatora: 5919
+  z adresem: 5919
+  z mocą: 5814
+  z co najmniej jednym punktem: 5912
 Moc w kW: najmniejsza 3.0, środkowa 50.0, największa 1200.0
 Złącza w danych (id = nazwa ze słownika: liczba):
-  29 = IEC-62196-T2-COMBO: 6631  ->  CCS
-  10 = IEC-62196-T2-F-NOCABLE: 5528  ->  Typ 2
+  29 = IEC-62196-T2-COMBO: 6627  ->  CCS
+  10 = IEC-62196-T2-F-NOCABLE: 5526  ->  Typ 2
   17 = IEC-62196-T2-F-CABLE: 2352  ->  Typ 2
   11 = CHADEMO: 825  ->  CHAdeMO
   18 = IEC-62196-T3C-F-NOCABLE: 58  ->  Typ 3
@@ -51,7 +51,7 @@ Złącza w danych (id = nazwa ze słownika: liczba):
 Najczęstsi operatorzy (nazwa pokazywana na stronie: liczba lokalizacji):
   GreenWay Polska Sp. z o.o.: 740
   Power Dot Poland: 563
-  Lidl Polska sp. z o. o.: 525
+  Lidl Polska sp. z o. o.: 524
   Energa Obrót S. A.: 326
   Elocity: 267
   NOXO.: 227
@@ -81,9 +81,9 @@ Najczęstsi operatorzy (nazwa pokazywana na stronie: liczba lokalizacji):
   EleportPL: 37
 Pięć przykładowych rekordów po przetworzeniu:
   {"lat": 49.10478, "lon": 22.6469, "o": "BdPN", "n": "Ustrzyki Górne 4a, 38-713 Ustrzyki Górne", "a": "Ustrzyki Górne 4a", "c": "Ustrzyki Górne", "k": "38-713", "p": 11.0, "pts": 2, "z": ["Typ 2"]}
-  {"lat": 50.30299, "lon": 16.64021, "o": "ChargeIn", "n": "ChargeIn Intermarche Bystrzyca Kłodzka AC", "a": "Strażacka 14", "c": "Bystrzyca Kłodzka", "k": "57-500", "p": 11.0, "pts": 1, "z": ["Typ 2"]}
-  {"lat": 51.2939, "lon": 18.15364, "o": "GreenWay Polska Sp. z o.o. (Gmina Wieruszów)", "n": "Gmina Wieruszów 3 (P)", "a": "Dąbrowskiego 1", "c": "Wieruszów", "k": "98-400", "p": 22.0, "pts": 2, "z": ["Typ 2"]}
-  {"lat": 52.27981, "lon": 21.12977, "o": "MEE", "n": "Powstańców 25H, 05-091 Ząbki", "a": "Powstańców 25H", "c": "Ząbki", "k": "05-091", "p": 22.0, "pts": 2, "z": ["Typ 2"]}
-  {"lat": 53.38434, "lon": 14.66407, "o": "Leroy Merlin", "n": "Andrzeja Struga 31, 70-784 Szczecin", "a": "Andrzeja Struga 31", "c": "Szczecin", "k": "70-784", "p": 22.0, "pts": 2, "z": ["Typ 2"]}
+  {"lat": 50.30258, "lon": 18.97526, "o": "Budimex PPP S.A.", "n": "Siemianowicka 59, 41-503 Chorzów", "a": "Siemianowicka 59", "c": "Chorzów", "k": "41-503", "p": 60.0, "pts": 2, "z": ["CCS"]}
+  {"lat": 51.29369, "lon": 18.15264, "o": "GreenWay Polska Sp. z o.o. (Gmina Wieruszów)", "n": "Gmina Wieruszów 1 (P)", "a": "Dąbrowskiego 1", "c": "Wieruszów", "k": "98-400", "p": 22.0, "pts": 2, "z": ["Typ 2"]}
+  {"lat": 52.27896, "lon": 19.39442, "o": "GreenWay Polska Sp. z o.o. (GreenWay PL)", "n": "(moved to Solid) Hotel Dwór Sójki Kutno", "a": "Sójki 1", "c": "Sójki", "k": "99-300", "p": null, "pts": 0, "z": []}
+  {"lat": 53.38233, "lon": 14.66446, "o": "GreenWay Polska Sp. z o.o.", "n": "PH Szczecin Struga", "a": "Andrzeja Struga 28", "c": "Szczecin", "k": "70-784", "p": 100.0, "pts": 2, "z": ["CCS"]}
 
-Zapisano dane/ladowarki.json: 5921 lokalizacji.
+Zapisano dane/ladowarki.json: 5919 lokalizacji.

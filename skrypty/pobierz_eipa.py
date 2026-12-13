@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
-"""Pobiera publiczne dane EIPA (UDT) o ogólnodostępnych stacjach ładowania
+"""Pobiera dane EIPA (UDT) o ogólnodostępnych stacjach ładowania
 i zapisuje je w skróconej postaci dla strony (dane/ladowarki.json).
 
-Źródło: https://eipa.udt.gov.pl/static/datex/datex_energy.xml (format DATEX II).
+Źródło: oficjalne pliki JSON z https://eipa.udt.gov.pl/reader/export-data/...
+(opis formatu: https://eipa.udt.gov.pl/reader/docs). Dostęp wymaga bezpłatnego
+klucza z rejestracji. Klucz jest czytany ze zmiennej środowiskowej EIPA_KLUCZ
+(w GitHubie: sekret repozytorium o tej nazwie) i nigdy nie trafia do plików
+ani do dziennika.
 
 Zasady bezpieczeństwa:
 - jeśli pobranie albo odczyt się nie uda, stare dane zostają nietknięte,
 - jeśli nowych lokalizacji jest podejrzanie mało, stare dane zostają nietknięte,
 - za każdym razem powstaje dane/diagnostyka.txt z opisem tego, co przyszło.
 
-Do testów bez internetu: zmienna EIPA_PLIK wskazuje lokalny plik XML.
+Do testów bez internetu: zmienna EIPA_KATALOG wskazuje katalog z plikami
+operator.json, pool.json, station.json, point.json, dictionary.json.
 """
 import collections
 import datetime
@@ -18,210 +23,138 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.request
-import xml.etree.ElementTree as ET
 
-URL = "https://eipa.udt.gov.pl/static/datex/datex_energy.xml"
+ADRES = "https://eipa.udt.gov.pl/reader/export-data/{plik}/{klucz}"
+PLIKI = ("operator", "pool", "station", "point", "dictionary")
 KATALOG = "dane"
 PLIK_DANYCH = os.path.join(KATALOG, "ladowarki.json")
 PLIK_STANU = os.path.join(KATALOG, "stan.json")
 PLIK_DIAG = os.path.join(KATALOG, "diagnostyka.txt")
-
-# Nazwy złączy z DATEX II -> nazwy zrozumiałe dla kierowcy.
-ZLACZA = {
-    "iec62196t2": "Typ 2",
-    "iec62196t2combo": "CCS",
-    "iec62196t1": "Typ 1",
-    "iec62196t1combo": "CCS Typ 1",
-    "iec62196t3a": "Typ 3A",
-    "iec62196t3c": "Typ 3C",
-    "chademo": "CHAdeMO",
-    "teslaconnectoreurope": "Tesla",
-    "teslaconnectoramerica": "Tesla",
-    "tesla": "Tesla",
-    "domestice": "Gniazdo 230 V",
-    "domesticf": "Gniazdo 230 V",
-    "cee3": "CEE",
-    "cee5": "CEE",
-}
+KLUCZ = (os.environ.get("EIPA_KLUCZ") or "").strip()
 
 diag = []
 
 
 def log(tekst=""):
+    tekst = str(tekst)
+    if KLUCZ:
+        tekst = tekst.replace(KLUCZ, "***")
     print(tekst)
-    diag.append(str(tekst))
+    diag.append(tekst)
 
 
-def lok(tag):
-    """Nazwa elementu bez przestrzeni nazw."""
-    return tag.rsplit("}", 1)[-1] if isinstance(tag, str) else ""
+def nazwa_zlacza(surowa):
+    """Nazwa złącza ze słownika EIPA -> nazwa zrozumiała dla kierowcy."""
+    s = str(surowa).upper()
+    if "T2-COMBO" in s:
+        return "CCS"
+    if "T1-COMBO" in s:
+        return "CCS Typ 1"
+    if "62196-T2" in s:
+        return "Typ 2"
+    if "62196-T1" in s:
+        return "Typ 1"
+    if "62196-T3" in s:
+        return "Typ 3"
+    if "CHADEMO" in s:
+        return "CHAdeMO"
+    if "TESLA" in s:
+        return "Tesla"
+    if s.startswith("DOMESTIC"):
+        return "Gniazdo 230 V"
+    if s.startswith("IEC-309"):
+        return "CEE"
+    return str(surowa)
 
 
-def dzieci(elem, nazwa):
-    return [d for d in elem if lok(d.tag) == nazwa]
-
-
-def potomkowie(elem, nazwa):
-    return [d for d in elem.iter() if lok(d.tag) == nazwa and d is not elem]
-
-
-def tekst_wielojezyczny(elem):
-    """Tekst z elementu DATEX II (values/value), najchętniej po polsku."""
-    if elem is None:
-        return ""
-    wartosci = [v for v in elem.iter() if lok(v.tag) == "value" and (v.text or "").strip()]
-    for v in wartosci:
-        if (v.attrib.get("lang") or "").lower().startswith("pl"):
-            return v.text.strip()
-    if wartosci:
-        return wartosci[0].text.strip()
-    return (elem.text or "").strip()
-
-
-def pierwszy_tekst(elem, nazwa):
-    for d in potomkowie(elem, nazwa):
-        if (d.text or "").strip():
-            return d.text.strip()
-    return ""
-
-
-def liczba(tekst):
+def liczba(x):
     try:
-        return float(str(tekst).replace(",", "."))
+        return float(str(x).replace(",", "."))
     except (TypeError, ValueError):
         return None
 
 
-def pobierz():
-    plik = os.environ.get("EIPA_PLIK")
-    if plik:
-        log(f"Tryb testowy: czytam plik lokalny {plik}")
-        with open(plik, "rb") as f:
-            return f.read()
+def tekst(x):
+    return str(x).strip() if x is not None else ""
+
+
+def pobierz(plik):
+    katalog = os.environ.get("EIPA_KATALOG")
+    if katalog:
+        with open(os.path.join(katalog, plik + ".json"), "rb") as f:
+            surowe = f.read()
+        log(f"{plik}: tryb testowy, plik lokalny, bajtów: {len(surowe)}")
+        return json.loads(surowe)
     ostatni_blad = None
-    for proba in range(1, 4):
+    for proba in (1, 2):
         try:
-            zapytanie = urllib.request.Request(URL, headers={
-                "User-Agent": "Mozilla/5.0 (ladowarki-publiczne; GitHub Actions)",
-                "Accept": "application/xml,text/xml,*/*",
+            zapytanie = urllib.request.Request(ADRES.format(plik=plik, klucz=KLUCZ), headers={
+                "User-Agent": "ladowarki-publiczne (GitHub Actions; strona prywatna)",
+                "Accept": "application/json",
                 "Accept-Encoding": "gzip",
             })
             with urllib.request.urlopen(zapytanie, timeout=180) as odp:
-                dane = odp.read()
-                log(f"Próba {proba}: HTTP {odp.status}, typ: {odp.headers.get('Content-Type')}, "
-                    f"kodowanie: {odp.headers.get('Content-Encoding')}, bajtów: {len(dane)}")
-                if dane[:2] == b"\x1f\x8b":
-                    dane = gzip.decompress(dane)
-                    log(f"Po rozpakowaniu: {len(dane)} bajtów")
-                return dane
+                surowe = odp.read()
+                if surowe[:2] == b"\x1f\x8b":
+                    surowe = gzip.decompress(surowe)
+                log(f"{plik}: HTTP {odp.status}, typ: {odp.headers.get('Content-Type')}, bajtów: {len(surowe)}")
+            try:
+                return json.loads(surowe)
+            except ValueError as blad:
+                log(f"{plik}: odpowiedź nie jest poprawnym JSON ({blad}). Początek odpowiedzi:")
+                log(surowe[:600].decode("utf-8", errors="replace"))
+                raise RuntimeError(f"plik {plik} z EIPA nie jest poprawnym JSON") from None
+        except urllib.error.HTTPError as blad:
+            ostatni_blad = f"HTTP {blad.code} {blad.reason}"
+            try:
+                tresc = blad.read()[:400].decode("utf-8", errors="replace")
+            except Exception:  # noqa: BLE001
+                tresc = ""
+            log(f"{plik}: próba {proba}: {ostatni_blad}. Treść odpowiedzi: {tresc}")
+            if blad.code in (401, 403, 404, 429):
+                break  # ponawianie nie pomoże, a zużywa limit pobrań
+        except RuntimeError:
+            raise
         except Exception as blad:  # noqa: BLE001 - chcemy zapisać każdy powód
-            ostatni_blad = blad
-            log(f"Próba {proba}: błąd pobierania: {type(blad).__name__}: {blad}")
-            time.sleep(10 * proba)
-    raise RuntimeError(f"Nie udało się pobrać danych EIPA: {ostatni_blad}")
+            ostatni_blad = f"{type(blad).__name__}: {blad}"
+            log(f"{plik}: próba {proba}: błąd pobierania: {ostatni_blad}")
+        time.sleep(15)
+    raise RuntimeError(f"nie udało się pobrać pliku {plik} z EIPA ({ostatni_blad})")
 
 
-def mapa_nazw_po_id(korzen):
-    """id -> nazwa, dla elementów, do których inne mogą się odwoływać."""
+def rekordy(dane, plik):
+    """Pliki EIPA mają postać {"data": [...]}."""
+    if isinstance(dane, dict) and isinstance(dane.get("data"), list):
+        return dane["data"]
+    if isinstance(dane, list):
+        return dane
+    raise RuntimeError(f"plik {plik} ma nieznany układ (klucze: {list(dane)[:10] if isinstance(dane, dict) else type(dane).__name__})")
+
+
+def slownik_zlaczy(slownik):
+    """id złącza -> nazwa ze słownika EIPA. Układ słownika nie jest opisany,
+    więc obsługujemy listę obiektów oraz zwykłe mapowanie id -> nazwa."""
+    if isinstance(slownik, dict) and isinstance(slownik.get("data"), dict):
+        slownik = slownik["data"]
+    wpisy = slownik.get("connector_interface") if isinstance(slownik, dict) else None
     mapa = {}
-    for e in korzen.iter():
-        ident = e.attrib.get("id")
-        if not ident:
-            continue
-        nazwy = dzieci(e, "name")
-        if nazwy:
-            nazwa = tekst_wielojezyczny(nazwy[0])
-            if nazwa:
-                mapa.setdefault(ident, nazwa)
-    return mapa
-
-
-def nazwa_operatora(baza, nazwy_po_id, licznik_zrodel):
-    """Operator bazy ładowania. Zwraca nazwę albo pusty tekst."""
-    for pole in ("operator", "owner", "serviceProvider"):
-        kandydaci = dzieci(baza, pole) or potomkowie(baza, pole)
-        for k in kandydaci:
-            nazwy = dzieci(k, "name") or potomkowie(k, "name")
-            for n in nazwy:
-                nazwa = tekst_wielojezyczny(n)
+    if isinstance(wpisy, list):
+        for w in wpisy:
+            if isinstance(w, dict) and "id" in w:
+                nazwa = w.get("name") or w.get("description") or w.get("code")
                 if nazwa:
-                    licznik_zrodel[pole + " (nazwa wprost)"] += 1
-                    return nazwa
-            # Odwołanie do organizacji opisanej w innym miejscu pliku.
-            for e in k.iter():
-                ident = e.attrib.get("id") or e.attrib.get("targetId")
-                if ident and ident in nazwy_po_id:
-                    licznik_zrodel[pole + " (odwołanie po id)"] += 1
-                    return nazwy_po_id[ident]
-    licznik_zrodel["brak"] += 1
-    return ""
-
-
-def adres_bazy(baza):
-    odniesienia = dzieci(baza, "locationReference") or [baza]
-    for odn in odniesienia:
-        linie = []
-        for linia in potomkowie(odn, "addressLine"):
-            t = tekst_wielojezyczny(linia)
-            if t and t not in linie:
-                linie.append(t)
-        miasta = potomkowie(odn, "city")
-        miasto = tekst_wielojezyczny(miasta[0]) if miasta else ""
-        kod = pierwszy_tekst(odn, "postcode")
-        if linie or miasto:
-            return " ".join(linie), miasto, kod
-    return "", "", ""
-
-
-def wspolrzedne(baza):
-    odniesienia = dzieci(baza, "locationReference") + [baza]
-    for odn in odniesienia:
-        szer = liczba(pierwszy_tekst(odn, "latitude"))
-        dlug = liczba(pierwszy_tekst(odn, "longitude"))
-        if szer is not None and dlug is not None:
-            return szer, dlug
-    return None, None
-
-
-def moc_kw(tekst):
-    """Moc w kW. Wartości powyżej 1000 traktujemy jako waty."""
-    w = liczba(tekst)
-    if w is None or w <= 0:
-        return None
-    return w / 1000.0 if w > 1000 else w
-
-
-def opisz_baze(baza, nazwy_po_id, licznik_zrodel, surowe_zlacza):
-    szer, dlug = wspolrzedne(baza)
-    nazwy = dzieci(baza, "name")
-    nazwa = tekst_wielojezyczny(nazwy[0]) if nazwy else ""
-    ulica, miasto, kod = adres_bazy(baza)
-    zlacza = []
-    najwieksza_moc = None
-    for z in potomkowie(baza, "connector"):
-        typ = pierwszy_tekst(z, "connectorType")
-        if typ:
-            surowe_zlacza[typ] += 1
-            ladna = ZLACZA.get(typ.lower(), typ)
-            if ladna not in zlacza:
-                zlacza.append(ladna)
-        m = moc_kw(pierwszy_tekst(z, "maxPowerAtSocket"))
-        if m is not None and (najwieksza_moc is None or m > najwieksza_moc):
-            najwieksza_moc = m
-    rekord = {
-        "lat": round(szer, 5) if szer is not None else None,
-        "lon": round(dlug, 5) if dlug is not None else None,
-        "o": nazwa_operatora(baza, nazwy_po_id, licznik_zrodel),
-        "n": nazwa,
-        "a": ulica,
-        "c": miasto,
-        "k": kod,
-        "p": round(najwieksza_moc, 1) if najwieksza_moc is not None else None,
-        "pts": len(potomkowie(baza, "refillPoint")),
-        "z": sorted(zlacza),
-    }
-    return rekord
+                    mapa[str(w["id"])] = str(nazwa)
+    elif isinstance(wpisy, dict):
+        for ident, w in wpisy.items():
+            if isinstance(w, dict):
+                w = w.get("name") or w.get("description") or w.get("code")
+            if w:
+                mapa[str(ident)] = str(w)
+    log(f"Słownik złączy: {len(mapa)} pozycji. Próbka surowego wpisu: "
+        f"{json.dumps(wpisy[:2] if isinstance(wpisy, list) else (dict(list(wpisy.items())[:2]) if isinstance(wpisy, dict) else wpisy), ensure_ascii=False)[:400]}")
+    return mapa
 
 
 def zapisz_diagnostyke():
@@ -232,6 +165,8 @@ def zapisz_diagnostyke():
 
 def zapisz_stan(ok, komunikat, ile):
     os.makedirs(KATALOG, exist_ok=True)
+    if KLUCZ:
+        komunikat = komunikat.replace(KLUCZ, "***")
     stan = {
         "sprawdzono": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "ok": ok,
@@ -251,84 +186,161 @@ def stare_dane():
         return None
 
 
+def blad_koncowy(komunikat, ile_starych):
+    log(f"BŁĄD: {komunikat} Stare dane zostają bez zmian.")
+    zapisz_diagnostyke()
+    zapisz_stan(False, komunikat, ile_starych)
+    return 1
+
+
+def zbuduj(operatorzy, bazy, stacje, punkty, zlacza_po_id):
+    """Łączy cztery pliki EIPA w listę lokalizacji dla strony."""
+    op_po_id = {o.get("id"): o for o in operatorzy}
+    licz = collections.Counter()
+
+    # Stacje elektryczne, które nie są zawieszone.
+    stacje_po_bazie = collections.defaultdict(list)
+    baza_stacji = {}
+    for s in stacje:
+        licz["stacje: typ " + tekst(s.get("type"))] += 1
+        if s.get("type") != "E":
+            continue
+        if s.get("suspended"):
+            licz["stacje elektryczne zawieszone (pominięte)"] += 1
+            continue
+        stacje_po_bazie[s.get("pool_id")].append(s)
+        baza_stacji[s.get("id")] = s.get("pool_id")
+
+    # Punkty ładowania: liczba, moc i złącza na bazę.
+    ile_punktow = collections.Counter()
+    moc = {}
+    zlacza = collections.defaultdict(set)
+    surowe_zlacza = collections.Counter()
+    for p in punkty:
+        baza_id = baza_stacji.get(p.get("station_id"))
+        if baza_id is None:
+            licz["punkty spoza czynnych stacji elektrycznych (pominięte)"] += 1
+            continue
+        ile_punktow[baza_id] += 1
+        moce = [liczba(z.get("power")) for z in (p.get("connectors") or []) if isinstance(z, dict)]
+        moce += [liczba(r.get("power")) for r in (p.get("charging_solutions") or []) if isinstance(r, dict)]
+        moce = [m for m in moce if m is not None and m > 0]
+        if moce and max(moce) > moc.get(baza_id, 0):
+            moc[baza_id] = max(moce)
+        for z in (p.get("connectors") or []):
+            if not isinstance(z, dict):
+                continue
+            interfejsy = z.get("interfaces")
+            if not isinstance(interfejsy, list):
+                interfejsy = [interfejsy] if interfejsy is not None else []
+            for i in interfejsy:
+                surowa = zlacza_po_id.get(str(i), f"złącze nr {i}")
+                surowe_zlacza[f"{i} = {surowa}"] += 1
+                zlacza[baza_id].add(nazwa_zlacza(surowa))
+
+    wynik = []
+    for b in bazy:
+        licz["bazy: wszystkie"] += 1
+        licz[f"bazy: legalized={b.get('legalized')}"] += 1
+        if not b.get("charging"):
+            licz["bazy bez ładowania elektrycznego (pominięte)"] += 1
+            continue
+        moje_stacje = stacje_po_bazie.get(b.get("id"), [])
+        if not moje_stacje:
+            licz["bazy bez czynnej stacji elektrycznej (pominięte)"] += 1
+            continue
+        szer, dlug = liczba(b.get("latitude")), liczba(b.get("longitude"))
+        if szer is None or dlug is None:
+            for s in moje_stacje:
+                szer, dlug = liczba(s.get("latitude")), liczba(s.get("longitude"))
+                if szer is not None and dlug is not None:
+                    licz["bazy z położeniem wziętym ze stacji"] += 1
+                    break
+        if szer is None or dlug is None:
+            licz["bazy bez położenia (pominięte)"] += 1
+            continue
+        # Szeroki prostokąt wokół Polski - odsiewa oczywiste pomyłki (np. 0,0).
+        if not (47.0 <= szer <= 56.5 and 12.0 <= dlug <= 26.0):
+            licz["bazy z położeniem poza Polską (pominięte)"] += 1
+            continue
+        op = op_po_id.get(b.get("operator_id")) or {}
+        operator = tekst(b.get("operator_name")) or tekst(op.get("short_name")) or tekst(op.get("name"))
+        if not operator:
+            licz["bazy bez nazwy operatora"] += 1
+        dodatek = tekst(b.get("house_number_addition"))
+        if dodatek in ("_", "-", "."):
+            dodatek = ""
+        numer = tekst(b.get("house_number"))
+        if numer in ("_", "-", "."):
+            numer = ""
+        ulica = " ".join(x for x in (tekst(b.get("street")), numer, dodatek) if x)
+        m = moc.get(b.get("id"))
+        wynik.append({
+            "lat": round(szer, 5),
+            "lon": round(dlug, 5),
+            "o": operator,
+            "n": tekst(b.get("name")),
+            "a": ulica,
+            "c": tekst(b.get("city")),
+            "k": tekst(b.get("postal_code")),
+            "p": round(m, 1) if m else None,
+            "pts": ile_punktow.get(b.get("id"), 0),
+            "z": sorted(zlacza.get(b.get("id"), ())),
+        })
+    wynik.sort(key=lambda r: (r["lat"], r["lon"], r["n"], r["o"]))
+    return wynik, licz, surowe_zlacza
+
+
 def main():
     teraz = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     log(f"Diagnostyka pobrania danych EIPA, czas (UTC): {teraz}")
-    log(f"Adres: {URL}")
+    log("Źródło: https://eipa.udt.gov.pl/reader/export-data/<plik>/<klucz> (klucz z sekretu EIPA_KLUCZ)")
     log()
     stare = stare_dane()
     ile_starych = len(stare["sites"]) if stare else 0
 
+    if not KLUCZ and not os.environ.get("EIPA_KATALOG"):
+        return blad_koncowy("Brak klucza EIPA: w repozytorium nie ma sekretu EIPA_KLUCZ.", ile_starych)
+
     try:
-        surowe = pobierz()
+        surowe = {plik: pobierz(plik) for plik in PLIKI}
+        operatorzy = rekordy(surowe["operator"], "operator")
+        bazy = rekordy(surowe["pool"], "pool")
+        stacje = rekordy(surowe["station"], "station")
+        punkty = rekordy(surowe["point"], "point")
     except Exception as blad:  # noqa: BLE001
-        log(f"BŁĄD: {blad}")
-        zapisz_diagnostyke()
-        zapisz_stan(False, f"Nie udało się pobrać danych EIPA: {blad}", ile_starych)
-        return 1
+        return blad_koncowy(f"Nie udało się pobrać danych EIPA: {blad}.", ile_starych)
 
     log()
-    log("--- Początek pliku (pierwsze 1500 znaków) ---")
-    log(surowe[:1500].decode("utf-8", errors="replace"))
-    log("--- koniec początku pliku ---")
+    log(f"Rekordów: operatorzy {len(operatorzy)}, bazy {len(bazy)}, stacje {len(stacje)}, punkty {len(punkty)}")
+    for nazwa, lista in (("operator", operatorzy), ("pool", bazy), ("station", stacje), ("point", punkty)):
+        if lista and isinstance(lista[0], dict):
+            # Dane kontaktowe operatorów nie są potrzebne w diagnostyce.
+            probka = {k: ("(pominięte)" if k in ("email", "phone") else v) for k, v in lista[0].items()}
+            log(f"Pierwszy rekord pliku {nazwa}: {json.dumps(probka, ensure_ascii=False)[:1500]}")
+    zlacza_po_id = slownik_zlaczy(surowe["dictionary"])
     log()
 
     try:
-        korzen = ET.fromstring(surowe)
-    except ET.ParseError as blad:
-        log(f"BŁĄD: plik nie jest poprawnym XML: {blad}")
-        zapisz_diagnostyke()
-        zapisz_stan(False, f"Dane EIPA nie są poprawnym XML: {blad}", ile_starych)
-        return 1
+        wynik, licz, surowe_zlacza = zbuduj(operatorzy, bazy, stacje, punkty, zlacza_po_id)
+    except Exception as blad:  # noqa: BLE001
+        return blad_koncowy(f"Nie udało się przetworzyć danych EIPA: {type(blad).__name__}: {blad}.", ile_starych)
 
-    licznik_nazw = collections.Counter(lok(e.tag) for e in korzen.iter())
-    log(f"Element główny: {korzen.tag}")
-    log("Najczęstsze elementy w pliku (nazwa: liczba):")
-    for nazwa, ile in licznik_nazw.most_common(90):
+    log("Liczniki przetwarzania:")
+    for nazwa, ile in sorted(licz.items()):
         log(f"  {nazwa}: {ile}")
-    log()
-
-    bazy = [e for e in korzen.iter() if lok(e.tag) == "energyInfrastructureSite"]
-    log(f"Baz ładowania (energyInfrastructureSite): {len(bazy)}")
-    if bazy:
-        probka = ET.tostring(bazy[0], encoding="unicode")
-        log("--- Pierwsza baza w pliku, surowy XML (do 9000 znaków) ---")
-        log(probka[:9000])
-        log("--- koniec pierwszej bazy ---")
-        log()
-
-    nazwy_po_id = mapa_nazw_po_id(korzen)
-    licznik_zrodel = collections.Counter()
-    surowe_zlacza = collections.Counter()
-    wynik = []
-    bez_polozenia = 0
-    poza_zakresem = 0
-    for baza in bazy:
-        r = opisz_baze(baza, nazwy_po_id, licznik_zrodel, surowe_zlacza)
-        if r["lat"] is None or r["lon"] is None:
-            bez_polozenia += 1
-            continue
-        # Szeroki prostokąt wokół Polski - odsiewa oczywiste pomyłki (np. 0,0).
-        if not (47.0 <= r["lat"] <= 56.5 and 12.0 <= r["lon"] <= 26.0):
-            poza_zakresem += 1
-            continue
-        wynik.append(r)
-    wynik.sort(key=lambda r: (r["lat"], r["lon"], r["n"], r["o"]))
-
-    z_operatorem = sum(1 for r in wynik if r["o"])
-    z_moca = sum(1 for r in wynik if r["p"] is not None)
-    z_adresem = sum(1 for r in wynik if r["a"] or r["c"])
-    log(f"Lokalizacji z położeniem w Polsce: {len(wynik)}")
-    log(f"  bez położenia: {bez_polozenia}, poza zakresem: {poza_zakresem}")
-    log(f"  z nazwą operatora: {z_operatorem}")
-    log(f"  z adresem: {z_adresem}")
-    log(f"  z mocą: {z_moca}")
-    log(f"Skąd wzięto operatora: {dict(licznik_zrodel)}")
-    log(f"Typy złączy w pliku: {dict(surowe_zlacza.most_common(40))}")
+    log(f"Lokalizacji dla strony: {len(wynik)}")
+    log(f"  z nazwą operatora: {sum(1 for r in wynik if r['o'])}")
+    log(f"  z adresem: {sum(1 for r in wynik if r['a'] or r['c'])}")
+    log(f"  z mocą: {sum(1 for r in wynik if r['p'] is not None)}")
+    log(f"  z co najmniej jednym punktem: {sum(1 for r in wynik if r['pts'])}")
     moce = sorted(r["p"] for r in wynik if r["p"] is not None)
     if moce:
-        log(f"Moc (po przeliczeniu na kW): najmniejsza {moce[0]}, środkowa {moce[len(moce)//2]}, największa {moce[-1]}")
-    log("Najczęstsi operatorzy:")
+        log(f"Moc w kW: najmniejsza {moce[0]}, środkowa {moce[len(moce) // 2]}, największa {moce[-1]}")
+    log("Złącza w danych (id = nazwa ze słownika: liczba):")
+    for nazwa, ile in surowe_zlacza.most_common(40):
+        log(f"  {nazwa}: {ile}  ->  {nazwa_zlacza(nazwa.split(' = ', 1)[1])}")
+    log("Najczęstsi operatorzy (nazwa pokazywana na stronie: liczba lokalizacji):")
     for nazwa, ile in collections.Counter(r["o"] or "(brak)" for r in wynik).most_common(30):
         log(f"  {nazwa}: {ile}")
     log("Pięć przykładowych rekordów po przetworzeniu:")
@@ -337,16 +349,9 @@ def main():
     log()
 
     if not wynik:
-        log("BŁĄD: nie znaleziono żadnej lokalizacji - stare dane zostają bez zmian.")
-        zapisz_diagnostyke()
-        zapisz_stan(False, "W danych EIPA nie znaleziono żadnej lokalizacji.", ile_starych)
-        return 1
+        return blad_koncowy("W danych EIPA nie znaleziono żadnej lokalizacji.", ile_starych)
     if ile_starych and len(wynik) < ile_starych * 0.5:
-        log(f"BŁĄD: nowych lokalizacji jest {len(wynik)}, a było {ile_starych} - "
-            "to wygląda na niepełne pobranie, stare dane zostają bez zmian.")
-        zapisz_diagnostyke()
-        zapisz_stan(False, "Pobrane dane EIPA wyglądają na niepełne.", ile_starych)
-        return 1
+        return blad_koncowy(f"Pobrane dane EIPA wyglądają na niepełne ({len(wynik)} lokalizacji, było {ile_starych}).", ile_starych)
 
     if stare and stare.get("sites") == wynik:
         log("Dane bez zmian względem poprzedniego pobrania - pliku z danymi nie ruszam.")

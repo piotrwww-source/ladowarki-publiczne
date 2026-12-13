@@ -9,8 +9,10 @@ Adres strony: https://piotrwww-source.github.io/ladowarki-publiczne/
 
 1. Automat GitHub (`.github/workflows/dane.yml`) raz na dobę uruchamia skrypt
    `skrypty/pobierz_eipa.py`.
-2. Skrypt pobiera publiczne dane z Ewidencji Infrastruktury Paliw Alternatywnych
+2. Skrypt pobiera dane z Ewidencji Infrastruktury Paliw Alternatywnych
    (EIPA, Urząd Dozoru Technicznego) i zapisuje ich skróconą postać w `dane/ladowarki.json`.
+   Pobieranie wymaga bezpłatnego klucza z rejestracji w EIPA. Klucz jest przechowywany
+   wyłącznie jako sekret repozytorium o nazwie `EIPA_KLUCZ` (nigdy w plikach).
 3. Strona (`index.html`) pyta telefon o położenie, liczy odległości i pokazuje listę.
    Położenie zostaje w telefonie, strona nigdzie go nie wysyła.
 

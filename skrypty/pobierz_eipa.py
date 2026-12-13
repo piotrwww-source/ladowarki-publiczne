@@ -20,6 +20,7 @@ import collections
 import datetime
 import gzip
 import json
+import math
 import os
 import sys
 import time
@@ -452,6 +453,106 @@ def rozpoznaj_dynamiczne(operatorzy, bazy, stacje, punkty):
     for op, ile in op_wszystkie.most_common(30):
         log(f"  {op}: {ile} / {op_ze_statusem[op]} / {op_status_swiezy[op]} / {op_z_cena[op]}")
     log()
+
+    # ---- ETAP 1b: przykłady do ustalenia zasad pokazywania cen i stanu ----
+    dyn = {r.get("point_id"): r for r in lista if isinstance(r, dict)}
+
+    def krotko_ceny(ceny, ile=8):
+        wynik = []
+        for c in (ceny or [])[:ile]:
+            if isinstance(c, dict):
+                wynik.append(f"{c.get('price')} zł/{c.get('unit')} [{tekst(c.get('literal'))[:50]}] ts={c.get('ts')}")
+        reszta = len(ceny or []) - ile
+        return "; ".join(wynik) + (f"; ... i jeszcze {reszta}" if reszta > 0 else "")
+
+    def krotko_punkt(pid):
+        p = punkt_po_id.get(pid) or {}
+        r = dyn.get(pid) or {}
+        moce = sorted({liczba(z.get("power")) for z in (p.get("connectors") or []) if isinstance(z, dict)} - {None})
+        return (f"punkt {pid} ({r.get('code')}), moc {moce} kW, status={json.dumps(r.get('status'), ensure_ascii=False)}, "
+                f"cen {len(r.get('prices') or [])}: {krotko_ceny(r.get('prices'))}")
+
+    log("=== ETAP 1b: PUNKTY Z WIELOMA CENAMI (ponad 3) ===")
+    wiele = collections.defaultdict(list)
+    for pid, r in dyn.items():
+        if len(r.get("prices") or []) > 3:
+            wiele[operator_punktu(pid)].append(pid)
+    for op, pids in sorted(wiele.items(), key=lambda x: -len(x[1])):
+        pids.sort(key=lambda x: -len(dyn[x].get("prices") or []))
+        r = dyn[pids[0]]
+        jedn = collections.Counter(tekst(c.get("unit")) for c in (r.get("prices") or []) if isinstance(c, dict))
+        lit = len({tekst(c.get("literal")) for c in (r.get("prices") or []) if isinstance(c, dict)})
+        log(f"{op}: {len(pids)} punktów z wieloma cenami. Największy: jednostki {dict(jedn)}, różnych opisów {lit}")
+        log(f"  {krotko_punkt(pids[0])}"[:1500])
+    log()
+
+    log("=== ETAP 1b: CENY ZA kWh DLA PUNKTÓW Z 1-3 CENAMI (przedziały) ===")
+    przedzialy = collections.Counter()
+    for r in dyn.values():
+        ceny = r.get("prices") or []
+        if not 1 <= len(ceny) <= 3:
+            continue
+        for c in ceny:
+            if isinstance(c, dict) and tekst(c.get("unit")) == "kWh":
+                v = liczba(c.get("price"))
+                if v is None:
+                    przedzialy["nieczytelna"] += 1
+                elif v == 0:
+                    przedzialy["0 zł"] += 1
+                elif v < 1:
+                    przedzialy["poniżej 1 zł"] += 1
+                elif v <= 4:
+                    przedzialy["1-4 zł"] += 1
+                elif v <= 10:
+                    przedzialy["4-10 zł"] += 1
+                else:
+                    przedzialy["ponad 10 zł"] += 1
+    for k, v in przedzialy.most_common():
+        log(f"  {k}: {v}")
+    log()
+
+    log("=== ETAP 1b: PRÓBKI WYBRANYCH OPERATORÓW (do 4 punktów każdy) ===")
+    for szukany in ("GreenWay", "Budimex", "ANWIM", "Lidl", "ORLEN", "Power Dot", "Tesla"):
+        pids = [pid for pid in dyn if szukany.lower() in operator_punktu(pid).lower() and czynny_elektryczny(pid)]
+        log(f"{szukany}: punktów {len(pids)}")
+        for pid in pids[:: max(1, len(pids) // 4)][:4]:
+            log(f"  {krotko_punkt(pid)}"[:1200])
+    log()
+
+    log("=== ETAP 1b: STACJE PRZY MOP SOPLE (S7) - nazwa/adres 'sople' albo do 6 km od 53.88 N 19.70 E ===")
+    def odl_km(a, b, c, d):
+        a, b, c, d = map(math.radians, (a, b, c, d))
+        return 6371 * 2 * math.asin(math.sqrt(math.sin((c - a) / 2) ** 2 + math.cos(a) * math.cos(c) * math.sin((d - b) / 2) ** 2))
+
+    stacje_bazy = collections.defaultdict(list)
+    for s in stacje:
+        stacje_bazy[s.get("pool_id")].append(s)
+    punkty_stacji = collections.defaultdict(list)
+    for p in punkty:
+        punkty_stacji[p.get("station_id")].append(p.get("id"))
+    znalezione = 0
+    for b in bazy:
+        opis = " ".join(tekst(b.get(k)) for k in ("name", "street", "city", "house_number")).lower()
+        szer, dlug = liczba(b.get("latitude")), liczba(b.get("longitude"))
+        blisko = szer is not None and dlug is not None and odl_km(53.88, 19.70, szer, dlug) <= 6
+        if "sople" not in opis and not blisko:
+            continue
+        znalezione += 1
+        odl = f"{odl_km(53.88, 19.70, szer, dlug):.1f} km" if szer is not None and dlug is not None else "?"
+        log(f"Baza {b.get('id')}: {tekst(b.get('name'))} | {opis} | operator: {operator_punktu_baza(b, op_po_id)} | "
+            f"charging={b.get('charging')} legalized={b.get('legalized')} | położenie {szer},{dlug} ({odl}) | ts={b.get('ts')}")
+        for s in stacje_bazy.get(b.get("id"), []):
+            log(f"  stacja {s.get('id')}: typ {s.get('type')}, suspended={s.get('suspended')}, ts={s.get('ts')}")
+            for pid in punkty_stacji.get(s.get("id"), []):
+                log(f"    {krotko_punkt(pid)}"[:1000])
+    if not znalezione:
+        log("Nie znaleziono w EIPA żadnej bazy pasującej do opisu (w pliku pool nie ma takiej lokalizacji).")
+    log()
+
+
+def operator_punktu_baza(b, op_po_id):
+    op = op_po_id.get(b.get("operator_id")) or {}
+    return tekst(b.get("operator_name")) or tekst(op.get("short_name")) or tekst(op.get("name")) or "(nieznany)"
 
 
 def main():

@@ -1,13 +1,13 @@
-Diagnostyka pobrania danych EIPA, czas (UTC): 2026-12-13T19:24:22Z
+Diagnostyka pobrania danych EIPA, czas (UTC): 2026-12-13T19:33:28Z
 Źródło: https://eipa.udt.gov.pl/reader/export-data/<plik>/<klucz> (klucz z sekretu EIPA_KLUCZ)
 
 operator: HTTP 200, typ: application/json, bajtów: 105538
-pool: HTTP 200, typ: application/json, bajtów: 6642870
-station: HTTP 200, typ: application/json, bajtów: 2449196
-point: HTTP 200, typ: application/json, bajtów: 4917995
+pool: HTTP 200, typ: application/json, bajtów: 6646979
+station: HTTP 200, typ: application/json, bajtów: 2450817
+point: HTTP 200, typ: application/json, bajtów: 4922755
 dictionary: HTTP 200, typ: application/json, bajtów: 5998
 
-Rekordów: operatorzy 515, bazy 6117, stacje 7518, punkty 15341
+Rekordów: operatorzy 515, bazy 6122, stacje 7523, punkty 15356
 Pierwszy rekord pliku operator: {"id": 4, "name": "EV PLUS Spółka z ograniczoną odpowiedzialnością", "code": "PL-GJC", "phone": "(pominięte)", "email": "(pominięte)", "website": "http://evplus.com.pl", "short_name": "EV PLUS Sp. z o.o.", "type": 1, "country": "pl"}
 Pierwszy rekord pliku pool: {"operator_id": 4, "charging": true, "refilling": false, "h2refilling": false, "features": ["energy"], "legalized": true, "filling": false, "code": "PL-GJC-PEVP01001", "id": 240, "name": "Business Garden Wrocław EV+", "latitude": 51.116886, "longitude": 16.99725, "elevation": 997, "street": "ul. Legnicka", "house_number": "48G-H", "postal_code": "54-202", "city": "Wrocław", "operating_hours": [{"weekday": 1, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 2, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 3, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 4, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 5, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 6, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 7, "from_time": "00:00", "to_time": "23:59"}], "closing_hours": [], "images": [], "ts": "2019-04-25T11:46:25+02:00"}
 Pierwszy rekord pliku station: {"authentication_methods": [0, 32], "pool_id": 240, "payment_methods": [1, 2], "longitude": 16.99725, "latitude": 51.116886, "suspended": false, "id": 1153, "type": "E", "images": [], "ts": "2026-04-08T10:25:47+02:00", "location": {"province": "dolnośląskie", "district": "Wrocław", "community": "Wrocław", "city": "Wrocław"}}
@@ -15,13 +15,13 @@ Pierwszy rekord pliku point: {"gas_connector_interfaces": [], "hydrogen_refill_s
 Słownik złączy: 34 pozycji. Próbka surowego wpisu: [{"id": 1, "name": "DOMESTIC-A", "description": "Standard/domowy, typ A"}, {"id": 2, "name": "DOMESTIC-B", "description": "Standard/domowy, typ B"}]
 
 Liczniki przetwarzania:
-  bazy bez czynnej stacji elektrycznej (pominięte): 126
+  bazy bez czynnej stacji elektrycznej (pominięte): 131
   bazy bez ładowania elektrycznego (pominięte): 72
-  bazy: legalized=True: 6117
-  bazy: wszystkie: 6117
-  punkty spoza czynnych stacji elektrycznych (pominięte): 512
-  stacje elektryczne zawieszone (pominięte): 149
-  stacje: typ E: 7445
+  bazy: legalized=True: 6122
+  bazy: wszystkie: 6122
+  punkty spoza czynnych stacji elektrycznych (pominięte): 527
+  stacje elektryczne zawieszone (pominięte): 154
+  stacje: typ E: 7450
   stacje: typ G: 61
   stacje: typ H: 12
 Lokalizacji dla strony: 5919
@@ -87,3 +87,142 @@ Pięć przykładowych rekordów po przetworzeniu:
   {"lat": 53.38233, "lon": 14.66446, "o": "GreenWay Polska Sp. z o.o.", "n": "PH Szczecin Struga", "a": "Andrzeja Struga 28", "c": "Szczecin", "k": "70-784", "p": 100.0, "pts": 2, "z": ["CCS"]}
 
 Dane bez zmian względem poprzedniego pobrania - pliku z danymi nie ruszam.
+
+=== ROZPOZNANIE PLIKU DYNAMICZNEGO (etap 1, strona bez zmian) ===
+dynamic: HTTP 200, typ: application/json, bajtów: 9102381
+Klucze najwyższego poziomu: ['data', 'generated']; generated: '2026-12-13T20:33:06+01:00'
+Rekordów: 15356. Wiek pliku (generated): do 15 min
+Próbka rekordu: {"point_id": 13477, "code": "PL-GJC-EEVP01001", "status": {"availability": 1, "status": 1, "ts": "2021-01-02T00:47:27+01:00"}, "prices": [{"literal": "PL*EVP*EPL105*105A", "price": "1.00", "unit": "kWh", "ts": "2025-09-01T18:15:02+02:00"}]}
+Próbka rekordu: {"point_id": 13478, "code": "PL-GJC-EEVP01002", "status": {"availability": 1, "status": 1, "ts": "2021-01-02T00:47:28+01:00"}, "prices": [{"literal": "PL*EVP*EPL105*105B", "price": "1.00", "unit": "kWh", "ts": "2025-09-01T18:15:03+02:00"}]}
+Próbka rekordu: {"point_id": 131448, "code": "PL-GJC-EEVP01350", "status": {"availability": 1, "status": 1, "ts": "2023-06-07T16:11:41+02:00"}, "prices": [{"literal": "PL*EVP*EPL105*A", "price": "1.00", "unit": "kWh", "ts": "2025-09-01T18:16:11+02:00"}]}
+Liczniki:
+  bez cen: 1551
+  bez statusu (brak pola lub null): 179
+  cena nieczytelna: 98
+  point_id znaleziony w point.json: 15356
+  punkty czynnych stacji elektrycznych: 14829
+  z co najmniej jedną ceną: 13805
+  z obiektem status: 15177
+Pola w obiekcie status (nazwa: ile razy):
+  availability: 15177
+  status: 15177
+  ts: 15177
+Pary wartości (surowe, z typem) availability / status:
+  availability=1, status=1: 10653
+  availability=0, status=0: 2892
+  availability=1, status=0: 852
+  availability=0, status=1: 780
+Wiek znacznika ts w statusie:
+  ponad 30 dni: 4722
+  do 15 min: 3155
+  1-6 h: 2370
+  1-7 dni: 2171
+  6-24 h: 1524
+  15 min - 1 h: 836
+  7-30 dni: 399
+Liczba cen na punkt (liczba cen: punktów):
+  1: 11319
+  2: 1910
+  3: 208
+  4: 2
+  5: 1
+  6: 4
+  7: 7
+  8: 97
+  16: 6
+  34: 1
+  35: 15
+  39: 4
+  40: 3
+  46: 4
+  51: 8
+  64: 12
+  67: 6
+  75: 24
+  112: 12
+  116: 11
+  117: 1
+  120: 12
+  199: 8
+  202: 1
+  203: 3
+  243: 16
+  248: 3
+  273: 11
+  305: 13
+  306: 3
+  318: 2
+  326: 1
+  327: 11
+  333: 10
+  337: 3
+  364: 6
+  365: 18
+  369: 1
+  370: 11
+  377: 3
+  391: 1
+  396: 3
+  414: 1
+  438: 3
+  471: 1
+  513: 1
+  530: 1
+  7657: 3
+Jednostki cen:
+  kWh: 88319 (zł: najmniejsza 0.0, środkowa 2.4, największa 163.0)
+  min: 1800 (zł: najmniejsza 0.0, środkowa 0.4, największa 100.0)
+  m3: 955 (zł: najmniejsza 3.33, środkowa 7.5, największa 9.7)
+  (brak jednostki): 114 (zł: najmniejsza 0.0, środkowa 1.48, największa 69.0)
+  kg: 44 (zł: najmniejsza 6.64, środkowa 10.15, największa 69.0)
+Wiek znacznika ts w cenach:
+  ponad 30 dni: 84883
+  15 min - 1 h: 2617
+  1-7 dni: 1832
+  7-30 dni: 1761
+  do 15 min: 82
+  1-6 h: 35
+  6-24 h: 22
+Najczęstsze opisy w polu literal:
+  2554 x See operator's website for more information
+  165 x 0.50 zł/min (naliczany po 60 min)
+  118 x 0.50 zł/min (naliczany po 180 min)
+  117 x 0.50 zł/min (naliczany po 75 min)
+  107 x 01-10-2026
+  107 x 01-11-2026
+  106 x 01-01-2025
+  106 x 01-09-2026
+  105 x 03-04-2026
+  104 x 18-12-2024
+Operatorzy (punkty czynnych stacji: wszystkie / ze statusem / status do 1 h / z ceną):
+  GreenWay Polska Sp. z o.o.: 1952 / 1952 / 407 / 1952
+  Lidl Polska sp. z o. o.: 1572 / 1572 / 1572 / 1572
+  Power Dot Poland: 1225 / 1225 / 0 / 749
+  Energa Obrót S. A.: 735 / 734 / 0 / 735
+  Elocity: 647 / 647 / 79 / 429
+  Kaufland Polska Markety Sp. z o.o. Sp. k.: 588 / 588 / 588 / 588
+  ORLEN: 527 / 526 / 61 / 517
+  NOXO.: 470 / 470 / 46 / 467
+  ANWIM SA: 393 / 393 / 72 / 393
+  Budimex PPP S.A.: 392 / 392 / 85 / 392
+  Tesla: 251 / 251 / 251 / 251
+  Eleport: 247 / 247 / 34 / 240
+  CHARGE POLSKA SP Z O O: 236 / 236 / 46 / 229
+  EV PLUS Sp. z o.o.: 233 / 233 / 0 / 206
+  TAURON: 224 / 224 / 22 / 224
+  TAURON Nowe Technologie S.A.: 198 / 198 / 19 / 198
+  Zakład Usługowo Produkcyjny Lasów Państwowych w Łodzi: 193 / 193 / 34 / 157
+  Enefit: 192 / 192 / 13 / 192
+  Horyzont EV: 164 / 164 / 0 / 161
+  PEM: 161 / 161 / 33 / 161
+  Interparking: 159 / 159 / 7 / 125
+  ChargeIn: 155 / 155 / 0 / 155
+  Arinea sp. z o.o: 144 / 144 / 0 / 26
+  EleportPL: 118 / 118 / 12 / 117
+  GO+ EAuto: 112 / 112 / 0 / 112
+  Qwello Polska Sp. z o.o.: 112 / 112 / 0 / 112
+  EQUAY CHARGING NETWORK: 107 / 107 / 0 / 107
+  Leroy Merlin: 100 / 100 / 0 / 41
+  Eway: 91 / 89 / 4 / 91
+  IONITY GmbH Sp. z o.o.: 82 / 82 / 82 / 82
+

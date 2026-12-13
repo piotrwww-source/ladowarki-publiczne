@@ -1,7 +1,89 @@
-Diagnostyka pobrania danych EIPA, czas (UTC): 2026-12-13T17:33:22Z
-Adres: https://eipa.udt.gov.pl/static/datex/datex_energy.xml
+Diagnostyka pobrania danych EIPA, czas (UTC): 2026-12-13T18:11:39Z
+Źródło: https://eipa.udt.gov.pl/reader/export-data/<plik>/<klucz> (klucz z sekretu EIPA_KLUCZ)
 
-Próba 1: błąd pobierania: HTTPError: HTTP Error 404: Not Found
-Próba 2: błąd pobierania: HTTPError: HTTP Error 404: Not Found
-Próba 3: błąd pobierania: HTTPError: HTTP Error 404: Not Found
-BŁĄD: Nie udało się pobrać danych EIPA: HTTP Error 404: Not Found
+operator: HTTP 200, typ: application/json, bajtów: 105538
+pool: HTTP 200, typ: application/json, bajtów: 6648525
+station: HTTP 200, typ: application/json, bajtów: 2451444
+point: HTTP 200, typ: application/json, bajtów: 4924659
+dictionary: HTTP 200, typ: application/json, bajtów: 5998
+
+Rekordów: operatorzy 515, bazy 6124, stacje 7525, punkty 15362
+Pierwszy rekord pliku operator: {"id": 4, "name": "EV PLUS Spółka z ograniczoną odpowiedzialnością", "code": "PL-GJC", "phone": "(pominięte)", "email": "(pominięte)", "website": "http://evplus.com.pl", "short_name": "EV PLUS Sp. z o.o.", "type": 1, "country": "pl"}
+Pierwszy rekord pliku pool: {"operator_id": 4, "charging": true, "refilling": false, "h2refilling": false, "features": ["energy"], "legalized": true, "filling": false, "code": "PL-GJC-PEVP01001", "id": 240, "name": "Business Garden Wrocław EV+", "latitude": 51.116886, "longitude": 16.99725, "elevation": 997, "street": "ul. Legnicka", "house_number": "48G-H", "postal_code": "54-202", "city": "Wrocław", "operating_hours": [{"weekday": 1, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 2, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 3, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 4, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 5, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 6, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 7, "from_time": "00:00", "to_time": "23:59"}], "closing_hours": [], "images": [], "ts": "2019-04-25T11:46:25+02:00"}
+Pierwszy rekord pliku station: {"authentication_methods": [0, 32], "pool_id": 240, "payment_methods": [1, 2], "longitude": 16.99725, "latitude": 51.116886, "suspended": false, "id": 1153, "type": "E", "images": [], "ts": "2026-04-08T10:25:47+02:00", "location": {"province": "dolnośląskie", "district": "Wrocław", "community": "Wrocław", "city": "Wrocław"}}
+Pierwszy rekord pliku point: {"gas_connector_interfaces": [], "hydrogen_refill_solutions": [], "fuel_types": [], "station_id": 1153, "code": "PL-GJC-EEVP01001", "id": 13477, "charging_solutions": [{"mode": 6, "power": 22}], "ts": "2019-04-25T11:48:42+02:00", "connectors": [{"interfaces": [10], "power": 22, "cable_attached": false, "ts": "2019-04-25T11:48:42+02:00"}]}
+Słownik złączy: 34 pozycji. Próbka surowego wpisu: [{"id": 1, "name": "DOMESTIC-A", "description": "Standard/domowy, typ A"}, {"id": 2, "name": "DOMESTIC-B", "description": "Standard/domowy, typ B"}]
+
+Liczniki przetwarzania:
+  bazy bez czynnej stacji elektrycznej (pominięte): 131
+  bazy bez ładowania elektrycznego (pominięte): 72
+  bazy: legalized=True: 6124
+  bazy: wszystkie: 6124
+  punkty spoza czynnych stacji elektrycznych (pominięte): 527
+  stacje elektryczne zawieszone (pominięte): 154
+  stacje: typ E: 7452
+  stacje: typ G: 61
+  stacje: typ H: 12
+Lokalizacji dla strony: 5921
+  z nazwą operatora: 5921
+  z adresem: 5921
+  z mocą: 5816
+  z co najmniej jednym punktem: 5914
+Moc w kW: najmniejsza 3.0, środkowa 50.0, największa 1200.0
+Złącza w danych (id = nazwa ze słownika: liczba):
+  29 = IEC-62196-T2-COMBO: 6631  ->  CCS
+  10 = IEC-62196-T2-F-NOCABLE: 5528  ->  Typ 2
+  17 = IEC-62196-T2-F-CABLE: 2352  ->  Typ 2
+  11 = CHADEMO: 825  ->  CHAdeMO
+  18 = IEC-62196-T3C-F-NOCABLE: 58  ->  Typ 3
+  30 = IEC-62196-T1-COMBO: 39  ->  CCS Typ 1
+  23 = IEC-62196-T3A-F: 24  ->  Typ 3
+  20 = IEC-62196-T1-F-NOCABLE: 9  ->  Typ 1
+  21 = IEC-309-2-1PH: 8  ->  CEE
+  22 = IEC-309-2-3PH: 8  ->  CEE
+  31 = CHINA-PART2: 8  ->  CHINA-PART2
+  1 = DOMESTIC-A: 7  ->  Gniazdo 230 V
+  26 = AVCON: 4  ->  AVCON
+  6 = DOMESTIC-F: 4  ->  Gniazdo 230 V
+  35 = IEC-309-2-DC: 2  ->  CEE
+  25 = TESLA-SPECIFIC: 1  ->  Tesla
+  19 = IEC-62196-T1-M-CABLE: 1  ->  Typ 1
+Najczęstsi operatorzy (nazwa pokazywana na stronie: liczba lokalizacji):
+  GreenWay Polska Sp. z o.o.: 740
+  Power Dot Poland: 563
+  Lidl Polska sp. z o. o.: 525
+  Energa Obrót S. A.: 326
+  Elocity: 267
+  NOXO.: 227
+  Kaufland Polska Markety Sp. z o.o. Sp. k.: 196
+  Budimex PPP S.A.: 186
+  ORLEN: 170
+  CHARGE POLSKA SP Z O O: 160
+  Zakład Usługowo Produkcyjny Lasów Państwowych w Łodzi: 122
+  Eleport: 113
+  ChargeIn: 103
+  TAURON: 101
+  ANWIM SA: 97
+  TAURON Nowe Technologie S.A.: 83
+  Horyzont EV: 77
+  EV PLUS Sp. z o.o.: 70
+  Arinea sp. z o.o: 66
+  Enefit: 62
+  Qwello Polska Sp. z o.o.: 56
+  GO+ EAuto: 51
+  PEM: 48
+  Eway: 46
+  EQUAY CHARGING NETWORK: 46
+  Leroy Merlin: 44
+  PLUGBOX EUROPE Sp. z o.o.: 41
+  E.ON Polska S.A.: 41
+  EOŚ: 41
+  EleportPL: 37
+Pięć przykładowych rekordów po przetworzeniu:
+  {"lat": 49.10478, "lon": 22.6469, "o": "BdPN", "n": "Ustrzyki Górne 4a, 38-713 Ustrzyki Górne", "a": "Ustrzyki Górne 4a", "c": "Ustrzyki Górne", "k": "38-713", "p": 11.0, "pts": 2, "z": ["Typ 2"]}
+  {"lat": 50.30299, "lon": 16.64021, "o": "ChargeIn", "n": "ChargeIn Intermarche Bystrzyca Kłodzka AC", "a": "Strażacka 14", "c": "Bystrzyca Kłodzka", "k": "57-500", "p": 11.0, "pts": 1, "z": ["Typ 2"]}
+  {"lat": 51.2939, "lon": 18.15364, "o": "GreenWay Polska Sp. z o.o. (Gmina Wieruszów)", "n": "Gmina Wieruszów 3 (P)", "a": "Dąbrowskiego 1", "c": "Wieruszów", "k": "98-400", "p": 22.0, "pts": 2, "z": ["Typ 2"]}
+  {"lat": 52.27981, "lon": 21.12977, "o": "MEE", "n": "Powstańców 25H, 05-091 Ząbki", "a": "Powstańców 25H", "c": "Ząbki", "k": "05-091", "p": 22.0, "pts": 2, "z": ["Typ 2"]}
+  {"lat": 53.38434, "lon": 14.66407, "o": "Leroy Merlin", "n": "Andrzeja Struga 31, 70-784 Szczecin", "a": "Andrzeja Struga 31", "c": "Szczecin", "k": "70-784", "p": 22.0, "pts": 2, "z": ["Typ 2"]}
+
+Zapisano dane/ladowarki.json: 5921 lokalizacji.

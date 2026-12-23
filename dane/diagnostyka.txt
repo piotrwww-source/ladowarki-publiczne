@@ -1,47 +1,47 @@
-Diagnostyka pobrania danych EIPA, czas (UTC): 2026-12-22T09:00:32Z
+Diagnostyka pobrania danych EIPA, czas (UTC): 2026-12-23T08:51:06Z
 Źródło: https://eipa.udt.gov.pl/reader/export-data/<plik>/<klucz> (klucz z sekretu EIPA_KLUCZ)
 
 operator: HTTP 200, typ: application/json, bajtów: 106540
-pool: HTTP 200, typ: application/json, bajtów: 6664130
-station: HTTP 200, typ: application/json, bajtów: 2470398
-point: HTTP 200, typ: application/json, bajtów: 4957648
+pool: HTTP 200, typ: application/json, bajtów: 6667051
+station: HTTP 200, typ: application/json, bajtów: 2473318
+point: HTTP 200, typ: application/json, bajtów: 4963510
 dictionary: HTTP 200, typ: application/json, bajtów: 5998
 
-Rekordów: operatorzy 519, bazy 6146, stacje 7582, punkty 15459
+Rekordów: operatorzy 519, bazy 6150, stacje 7591, punkty 15477
 Pierwszy rekord pliku operator: {"id": 4, "name": "EV PLUS Spółka z ograniczoną odpowiedzialnością", "code": "PL-GJC", "phone": "(pominięte)", "email": "(pominięte)", "website": "http://evplus.com.pl", "short_name": "EV PLUS Sp. z o.o.", "type": 1, "country": "pl"}
 Pierwszy rekord pliku pool: {"operator_id": 4, "charging": true, "refilling": false, "h2refilling": false, "features": ["energy"], "legalized": true, "filling": false, "code": "PL-GJC-PEVP01001", "id": 240, "name": "Business Garden Wrocław EV+", "latitude": 51.116886, "longitude": 16.99725, "elevation": 997, "street": "ul. Legnicka", "house_number": "48G-H", "postal_code": "54-202", "city": "Wrocław", "operating_hours": [{"weekday": 1, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 2, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 3, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 4, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 5, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 6, "from_time": "00:00", "to_time": "23:59"}, {"weekday": 7, "from_time": "00:00", "to_time": "23:59"}], "closing_hours": [], "images": [], "ts": "2019-04-25T11:46:25+02:00"}
 Pierwszy rekord pliku station: {"authentication_methods": [0, 32], "pool_id": 240, "payment_methods": [1, 2], "longitude": 16.99725, "latitude": 51.116886, "suspended": false, "id": 1153, "type": "E", "images": [], "ts": "2026-04-08T10:25:47+02:00", "location": {"province": "dolnośląskie", "district": "Wrocław", "community": "Wrocław", "city": "Wrocław"}}
 Pierwszy rekord pliku point: {"gas_connector_interfaces": [], "hydrogen_refill_solutions": [], "fuel_types": [], "station_id": 1153, "code": "PL-GJC-EEVP01001", "id": 13477, "charging_solutions": [{"mode": 6, "power": 22}], "ts": "2019-04-25T11:48:42+02:00", "connectors": [{"interfaces": [10], "power": 22, "cable_attached": false, "ts": "2019-04-25T11:48:42+02:00"}]}
 Słownik złączy: 34 pozycji. Próbka surowego wpisu: [{"id": 1, "name": "DOMESTIC-A", "description": "Standard/domowy, typ A"}, {"id": 2, "name": "DOMESTIC-B", "description": "Standard/domowy, typ B"}]
 
-dynamic: HTTP 200, typ: application/json, bajtów: 9115548
-Ceny: punktów z poprawną ceną 13476
+dynamic: HTTP 200, typ: application/json, bajtów: 9119051
+Ceny: punktów z poprawną ceną 13480
 
 Liczniki przetwarzania:
-  bazy bez czynnej stacji elektrycznej (pominięte): 135
+  bazy bez czynnej stacji elektrycznej (pominięte): 129
   bazy bez ładowania elektrycznego (pominięte): 71
-  bazy: legalized=True: 6146
-  bazy: wszystkie: 6146
-  punkty spoza czynnych stacji elektrycznych (pominięte): 558
-  stacje elektryczne zawieszone (pominięte): 171
-  stacje: typ E: 7510
+  bazy: legalized=True: 6150
+  bazy: wszystkie: 6150
+  punkty spoza czynnych stacji elektrycznych (pominięte): 553
+  stacje elektryczne zawieszone (pominięte): 170
+  stacje: typ E: 7519
   stacje: typ G: 60
   stacje: typ H: 12
-Lokalizacji dla strony: 5940
-  z nazwą operatora: 5940
-  z adresem: 5940
-  z mocą: 5836
-  z co najmniej jednym punktem: 5933
+Lokalizacji dla strony: 5950
+  z nazwą operatora: 5950
+  z adresem: 5950
+  z mocą: 5846
+  z co najmniej jednym punktem: 5943
 Moc w kW: najmniejsza 3.0, środkowa 50.0, największa 1200.0
 Złącza w danych (id = nazwa ze słownika: liczba):
-  29 = IEC-62196-T2-COMBO: 6634  ->  CCS
-  10 = IEC-62196-T2-F-NOCABLE: 5561  ->  Typ 2
-  17 = IEC-62196-T2-F-CABLE: 2379  ->  Typ 2
-  11 = CHADEMO: 838  ->  CHAdeMO
-  18 = IEC-62196-T3C-F-NOCABLE: 58  ->  Typ 3
+  29 = IEC-62196-T2-COMBO: 6644  ->  CCS
+  10 = IEC-62196-T2-F-NOCABLE: 5564  ->  Typ 2
+  17 = IEC-62196-T2-F-CABLE: 2381  ->  Typ 2
+  11 = CHADEMO: 839  ->  CHAdeMO
+  18 = IEC-62196-T3C-F-NOCABLE: 64  ->  Typ 3
   30 = IEC-62196-T1-COMBO: 39  ->  CCS Typ 1
   23 = IEC-62196-T3A-F: 26  ->  Typ 3
-  20 = IEC-62196-T1-F-NOCABLE: 9  ->  Typ 1
+  20 = IEC-62196-T1-F-NOCABLE: 10  ->  Typ 1
   22 = IEC-309-2-3PH: 9  ->  CEE
   21 = IEC-309-2-1PH: 8  ->  CEE
   31 = CHINA-PART2: 8  ->  CHINA-PART2
@@ -52,9 +52,9 @@ Złącza w danych (id = nazwa ze słownika: liczba):
   25 = TESLA-SPECIFIC: 1  ->  Tesla
   19 = IEC-62196-T1-M-CABLE: 1  ->  Typ 1
 Najczęstsi operatorzy (nazwa pokazywana na stronie: liczba lokalizacji):
-  GreenWay Polska Sp. z o.o.: 740
-  Power Dot Poland: 563
-  Lidl Polska sp. z o. o.: 527
+  GreenWay Polska Sp. z o.o.: 741
+  Power Dot Poland: 565
+  Lidl Polska sp. z o. o.: 529
   Energa Obrót S. A.: 326
   Elocity: 270
   NOXO.: 227
@@ -62,7 +62,7 @@ Najczęstsi operatorzy (nazwa pokazywana na stronie: liczba lokalizacji):
   Budimex PPP S.A.: 186
   ORLEN: 178
   CHARGE POLSKA SP Z O O: 160
-  Zakład Usługowo Produkcyjny Lasów Państwowych w Łodzi: 122
+  Zakład Usługowo Produkcyjny Lasów Państwowych w Łodzi: 124
   Eleport: 113
   ChargeIn: 103
   TAURON: 101
@@ -78,57 +78,57 @@ Najczęstsi operatorzy (nazwa pokazywana na stronie: liczba lokalizacji):
   Eway: 46
   EQUAY CHARGING NETWORK: 46
   Leroy Merlin: 44
+  EOŚ: 44
   PLUGBOX EUROPE Sp. z o.o.: 41
   E.ON Polska S.A.: 41
-  EOŚ: 41
   EleportPL: 40
-  ceny kWh odrzucone (poza 0.5-6.0 zł albo nieczytelne): 288
+  ceny kWh odrzucone (poza 0.5-6.0 zł albo nieczytelne): 290
   ceny min odrzucone (poza 0.05-3.0 zł albo nieczytelne): 80
-  lokalizacje z ceną za kWh: 5242, z opłatą za minutę: 643
+  lokalizacje z ceną za kWh: 5248, z opłatą za minutę: 643
   lokalizacje z ceną starszą niż rok: 1037
 Pięć przykładowych rekordów po przetworzeniu:
   {"lat": 49.10478, "lon": 22.6469, "o": "BdPN", "n": "Ustrzyki Górne 4a, 38-713 Ustrzyki Górne", "a": "Ustrzyki Górne 4a", "c": "Ustrzyki Górne", "k": "38-713", "p": 11.0, "pts": 2, "z": ["Typ 2"]}
   {"lat": 50.30058, "lon": 18.78477, "o": "Elocity", "n": "3 Maja 13-15, 41-800 Zabrze", "a": "3 Maja 13-15", "c": "Zabrze", "k": "41-800", "p": 22.0, "pts": 2, "z": ["Typ 2"]}
-  {"lat": 51.27925, "lon": 18.01225, "o": "Evlop Sp. z o.o.", "n": "evlop_Murator_Baranów", "a": "plac Nowy Rynek", "c": "Baranów", "k": "63-604", "p": 22.0, "pts": 2, "z": ["Typ 2"], "ck": [2.0, 2.0], "cd": "2026-11-19"}
-  {"lat": 52.26483, "lon": 21.08895, "o": "STELLOS POLAND PROSTA SPÓŁKA AKCYJNA", "n": "CityPoint", "a": "Matuszewska 14", "c": "Warszawa", "k": "03-876", "p": 11.0, "pts": 22, "z": ["Typ 2"]}
-  {"lat": 53.38473, "lon": 14.6607, "o": "GreenWay Polska Sp. z o.o.", "n": "Galeria Gryf Szczecin", "a": "Wiosenna 32", "c": "Szczecin", "k": "70-807", "p": 150.0, "pts": 3, "z": ["CCS", "Typ 2"], "ck": [2.06, 3.25], "cd": "2026-10-09"}
+  {"lat": 51.28175, "lon": 17.98659, "o": "GreenWay Polska Sp. z o.o. (Felona)", "n": "Brico Kępno (P)", "a": "Broniewskiego 2b", "c": "Kępno", "k": "63-600", "p": 60.0, "pts": 3, "z": ["CCS", "Typ 2"], "ck": [1.9, 2.99], "cd": "2026-10-13"}
+  {"lat": 52.26674, "lon": 20.96494, "o": "PLUGBOX EUROPE Sp. z o.o.", "n": "Warszawa Żoliborz by Plugbox", "a": "Broniewskiego 26", "c": "Warszawa", "k": "01-773", "p": 150.0, "pts": 3, "z": ["CCS", "Typ 2"], "ck": [1.7, 2.09], "cd": "2026-05-05"}
+  {"lat": 53.38507, "lon": 14.65065, "o": "Grupa Cichy-Zasada sp. z o.o. sp.j.", "n": "GCZ Struga, Szczecin Ogólnodostępna", "a": "Struga 1A", "c": "Szczecin", "k": "70-784", "p": 30.0, "pts": 2, "z": ["CCS", "Typ 2"], "ck": [1.98, 3.15], "cd": "2026-12-16"}
 
-Zapisano dane/ladowarki.json: 5940 lokalizacji.
+Zapisano dane/ladowarki.json: 5950 lokalizacji.
 
 === ROZPOZNANIE PLIKU DYNAMICZNEGO (statystyki) ===
-Klucze najwyższego poziomu: ['data', 'generated']; generated: '2026-12-22T10:00:07+01:00'
-Rekordów: 15459. Wiek pliku (generated): do 15 min
+Klucze najwyższego poziomu: ['data', 'generated']; generated: '2026-12-23T09:51:06+01:00'
+Rekordów: 15477. Wiek pliku (generated): do 15 min
 Próbka rekordu: {"point_id": 13477, "code": "PL-GJC-EEVP01001", "status": {"availability": 1, "status": 1, "ts": "2021-01-02T00:47:27+01:00"}, "prices": [{"literal": "PL*EVP*EPL105*105A", "price": "1.00", "unit": "kWh", "ts": "2025-09-01T18:15:02+02:00"}]}
 Próbka rekordu: {"point_id": 13478, "code": "PL-GJC-EEVP01002", "status": {"availability": 1, "status": 1, "ts": "2021-01-02T00:47:28+01:00"}, "prices": [{"literal": "PL*EVP*EPL105*105B", "price": "1.00", "unit": "kWh", "ts": "2025-09-01T18:15:03+02:00"}]}
 Próbka rekordu: {"point_id": 131448, "code": "PL-GJC-EEVP01350", "status": {"availability": 1, "status": 1, "ts": "2023-06-07T16:11:41+02:00"}, "prices": [{"literal": "PL*EVP*EPL105*A", "price": "1.00", "unit": "kWh", "ts": "2025-09-01T18:16:11+02:00"}]}
 Liczniki:
-  bez cen: 1561
-  bez statusu (brak pola lub null): 182
+  bez cen: 1575
+  bez statusu (brak pola lub null): 176
   cena nieczytelna: 98
-  point_id znaleziony w point.json: 15459
-  punkty czynnych stacji elektrycznych: 14901
-  z co najmniej jedną ceną: 13898
-  z obiektem status: 15277
+  point_id znaleziony w point.json: 15477
+  punkty czynnych stacji elektrycznych: 14924
+  z co najmniej jedną ceną: 13902
+  z obiektem status: 15301
 Pola w obiekcie status (nazwa: ile razy):
-  availability: 15277
-  status: 15277
-  ts: 15277
+  availability: 15301
+  status: 15301
+  ts: 15301
 Pary wartości (surowe, z typem) availability / status:
-  availability=1, status=1: 10842
-  availability=0, status=0: 2506
-  availability=1, status=0: 1109
-  availability=0, status=1: 820
+  availability=1, status=1: 10883
+  availability=0, status=0: 2469
+  availability=1, status=0: 1138
+  availability=0, status=1: 811
 Wiek znacznika ts w statusie:
-  ponad 30 dni: 4747
-  6-24 h: 3615
-  do 15 min: 3277
-  1-6 h: 1769
-  1-7 dni: 836
-  15 min - 1 h: 664
-  7-30 dni: 369
+  ponad 30 dni: 4745
+  do 15 min: 3310
+  6-24 h: 2747
+  1-7 dni: 1913
+  1-6 h: 1493
+  15 min - 1 h: 690
+  7-30 dni: 403
 Liczba cen na punkt (liczba cen: punktów):
-  1: 11472
-  2: 1875
+  1: 11473
+  2: 1878
   3: 184
   4: 1
   5: 1
@@ -176,21 +176,21 @@ Liczba cen na punkt (liczba cen: punktów):
   530: 1
   7657: 3
 Jednostki cen:
-  kWh: 88365 (zł: najmniejsza 0.0, środkowa 2.4, największa 163.0)
-  min: 1822 (zł: najmniejsza 0.0, środkowa 0.4, największa 100.0)
+  kWh: 88372 (zł: najmniejsza 0.0, środkowa 2.4, największa 163.0)
+  min: 1824 (zł: najmniejsza 0.0, środkowa 0.4, największa 100.0)
   m3: 955 (zł: najmniejsza 3.33, środkowa 7.5, największa 9.7)
-  (brak jednostki): 56 (zł: najmniejsza 0.0, środkowa 10.75, największa 69.0)
+  (brak jednostki): 54 (zł: najmniejsza 0.0, środkowa 10.75, największa 69.0)
   kg: 41 (zł: najmniejsza 6.64, środkowa 10.15, największa 69.0)
 Wiek znacznika ts w cenach:
-  ponad 30 dni: 85546
-  6-24 h: 2727
-  1-7 dni: 1431
-  7-30 dni: 1393
-  do 15 min: 84
-  1-6 h: 53
-  15 min - 1 h: 5
+  ponad 30 dni: 85550
+  6-24 h: 2716
+  7-30 dni: 1410
+  do 15 min: 698
+  1-7 dni: 430
+  15 min - 1 h: 384
+  1-6 h: 58
 Najczęstsze opisy w polu literal:
-  2580 x See operator's website for more information
+  2581 x See operator's website for more information
   165 x 0.50 zł/min (naliczany po 60 min)
   118 x 0.50 zł/min (naliczany po 180 min)
   117 x 0.50 zł/min (naliczany po 75 min)
@@ -201,40 +201,40 @@ Najczęstsze opisy w polu literal:
   106 x 01-09-2026
   105 x 03-04-2026
 Operatorzy (punkty czynnych stacji: wszystkie / ze statusem / status do 1 h / z ceną):
-  GreenWay Polska Sp. z o.o.: 1952 / 1952 / 373 / 1952
-  Lidl Polska sp. z o. o.: 1581 / 1581 / 1581 / 1581
-  Power Dot Poland: 1225 / 1225 / 0 / 749
+  GreenWay Polska Sp. z o.o.: 1954 / 1954 / 445 / 1954
+  Lidl Polska sp. z o. o.: 1587 / 1587 / 1587 / 1587
+  Power Dot Poland: 1231 / 1231 / 0 / 749
   Energa Obrót S. A.: 735 / 734 / 0 / 735
-  Elocity: 652 / 652 / 62 / 433
+  Elocity: 651 / 651 / 79 / 433
   Kaufland Polska Markety Sp. z o.o. Sp. k.: 588 / 588 / 588 / 588
-  ORLEN: 552 / 545 / 51 / 542
-  NOXO.: 470 / 470 / 53 / 467
-  ANWIM SA: 393 / 393 / 55 / 393
-  Budimex PPP S.A.: 392 / 392 / 69 / 392
+  ORLEN: 552 / 551 / 74 / 542
+  NOXO.: 470 / 470 / 41 / 467
+  ANWIM SA: 393 / 393 / 40 / 393
+  Budimex PPP S.A.: 392 / 392 / 58 / 392
   Tesla: 251 / 251 / 251 / 251
-  Eleport: 247 / 247 / 9 / 240
-  CHARGE POLSKA SP Z O O: 236 / 236 / 40 / 229
+  Eleport: 247 / 247 / 19 / 240
+  CHARGE POLSKA SP Z O O: 236 / 236 / 39 / 229
   EV PLUS Sp. z o.o.: 234 / 234 / 0 / 206
-  TAURON: 223 / 223 / 22 / 223
-  TAURON Nowe Technologie S.A.: 198 / 198 / 12 / 198
-  Zakład Usługowo Produkcyjny Lasów Państwowych w Łodzi: 193 / 193 / 11 / 157
-  Enefit: 192 / 192 / 20 / 192
+  TAURON: 223 / 223 / 26 / 223
+  TAURON Nowe Technologie S.A.: 198 / 198 / 13 / 198
+  Zakład Usługowo Produkcyjny Lasów Państwowych w Łodzi: 197 / 197 / 10 / 161
+  Enefit: 192 / 192 / 16 / 192
   Interparking: 168 / 168 / 14 / 132
-  Horyzont EV: 164 / 164 / 1 / 161
-  PEM: 161 / 161 / 24 / 161
+  Horyzont EV: 164 / 164 / 0 / 161
+  PEM: 161 / 161 / 22 / 161
   ChargeIn: 155 / 155 / 0 / 155
   Arinea sp. z o.o: 152 / 152 / 2 / 26
-  EleportPL: 133 / 133 / 15 / 132
+  EleportPL: 133 / 133 / 16 / 132
   GO+ EAuto: 112 / 112 / 0 / 112
   Qwello Polska Sp. z o.o.: 112 / 112 / 0 / 112
-  EQUAY CHARGING NETWORK: 106 / 106 / 7 / 106
+  EQUAY CHARGING NETWORK: 106 / 106 / 5 / 106
   Leroy Merlin: 100 / 100 / 0 / 41
-  Eway: 91 / 89 / 0 / 91
+  Eway: 91 / 89 / 4 / 91
   Lidl sp. z o.o. sp. k.: 89 / 89 / 81 / 87
 
 === ETAP 1b: PUNKTY Z WIELOMA CENAMI (ponad 3) ===
 Tesla: 251 punktów z wieloma cenami. Największy: jednostki {'kWh': 530}, różnych opisów 1
-  punkt 317321 (PL-TSL-E000CXCDR), moc [250.0] kW, status={"availability": 1, "status": 0, "ts": "2026-12-22T09:58:19+01:00"}, cen 530: 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; ... i jeszcze 522
+  punkt 317321 (PL-TSL-E000CXCDR), moc [250.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-23T09:50:14+01:00"}, cen 530: 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; ... i jeszcze 522
 myORLEN sp. z o.o.: 107 punktów z wieloma cenami. Największy: jednostki {'m3': 8}, różnych opisów 8
   punkt 383 (PL-79P-E00000002), moc [] kW, status=null, cen 8: 7.12 zł/m3 [18-12-2024] ts=2024-12-27T08:43:36+01:00; 6.99 zł/m3 [01-01-2025] ts=2025-01-15T10:51:45+01:00; 7.05 zł/m3 [01-03-2025] ts=2025-05-30T08:52:18+02:00; 7.50 zł/m3 [03-04-2026] ts=2026-05-26T09:44:24+02:00; 8.00 zł/m3 [01-09-2026] ts=2026-09-21T15:19:01+02:00; 8.60 zł/m3 [01-10-2026] ts=2026-10-06T19:11:06+02:00; 9.30 zł/m3 [01-11-2026] ts=2026-11-02T10:08:44+01:00; 9.56 zł/m3 [01-12-2026] ts=2026-12-08T14:37:59+01:00
 MILMET sp. z o.o.: 3 punktów z wieloma cenami. Największy: jednostki {'m3': 40}, różnych opisów 40
@@ -247,49 +247,49 @@ ORLEN: 1 punktów z wieloma cenami. Największy: jednostki {'kWh': 2, 'min': 2},
   punkt 110198 (PL-PKN-E81690101), moc [100.0] kW, status={"availability": 0, "status": 0, "ts": "2025-09-26T09:22:34+02:00"}, cen 4: 2.69 zł/kWh [] ts=2025-09-24T22:09:49+02:00; 0.40 zł/min [] ts=2025-09-24T22:09:49+02:00; 2.89 zł/kWh [] ts=2025-09-24T22:09:49+02:00; 0.40 zł/min [] ts=2025-09-24T22:09:50+02:00
 
 === ETAP 1b: CENY ZA kWh DLA PUNKTÓW Z 1-3 CENAMI (przedziały) ===
-  1-4 zł: 13552
-  0 zł: 186
+  1-4 zł: 13557
+  0 zł: 188
   nieczytelna: 98
   4-10 zł: 22
   poniżej 1 zł: 8
   ponad 10 zł: 4
 
 === ETAP 1b: PRÓBKI WYBRANYCH OPERATORÓW (do 4 punktów każdy) ===
-GreenWay: punktów 2488
+GreenWay: punktów 2490
   punkt 286480 (PL-7R5-EL0468122), moc [22.0] kW, status={"availability": 1, "status": 0, "ts": "2026-06-10T12:11:22+02:00"}, cen 2: 2.05 zł/kWh [] ts=2026-06-10T12:11:23+02:00; 0.40 zł/min [naliczany po 600 min] ts=2026-06-10T12:11:23+02:00
   punkt 326234 (PL-GWN-E60871702), moc [150.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-17T14:51:03+01:00"}, cen 1: 3.25 zł/kWh [See operator's website for more information] ts=2026-10-08T16:39:31+02:00
-  punkt 326766 (PL-GWN-E11261901), moc [150.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T08:44:57+01:00"}, cen 1: 3.25 zł/kWh [See operator's website for more information] ts=2026-12-09T10:00:46+01:00
-  punkt 577516 (PL-GWN-E03001801), moc [400.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-21T04:03:22+01:00"}, cen 1: 3.25 zł/kWh [See operator's website for more information] ts=2026-10-22T05:13:59+02:00
+  punkt 326766 (PL-GWN-E11261901), moc [150.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T17:00:46+01:00"}, cen 1: 3.25 zł/kWh [See operator's website for more information] ts=2026-12-09T10:00:46+01:00
+  punkt 577516 (PL-GWN-E03001801), moc [400.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T20:15:55+01:00"}, cen 1: 3.25 zł/kWh [See operator's website for more information] ts=2026-10-22T05:13:59+02:00
 Budimex: punktów 392
-  punkt 289698 (PL-SSS-EA5294952), moc [22.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T05:11:22+01:00"}, cen 1: 1.96 zł/kWh [] ts=2026-11-16T11:12:36+01:00
-  punkt 290219 (PL-SSS-EA6B72DAB), moc [11.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-21T22:50:21+01:00"}, cen 1: 1.96 zł/kWh [] ts=2026-11-16T11:09:36+01:00
+  punkt 289698 (PL-SSS-EA5294952), moc [22.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-23T05:14:17+01:00"}, cen 1: 1.96 zł/kWh [] ts=2026-11-16T11:12:36+01:00
+  punkt 290219 (PL-SSS-EA6B72DAB), moc [11.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-23T09:20:00+01:00"}, cen 1: 1.96 zł/kWh [] ts=2026-11-16T11:09:36+01:00
   punkt 301812 (PL-SSS-EC3E9532C), moc [22.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-21T22:50:00+01:00"}, cen 1: 1.96 zł/kWh [] ts=2026-11-16T11:29:49+01:00
-  punkt 322644 (PL-SSS-E18638935), moc [22.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T03:09:55+01:00"}, cen 1: 1.96 zł/kWh [] ts=2026-11-16T11:29:50+01:00
+  punkt 322644 (PL-SSS-E18638935), moc [22.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T16:02:23+01:00"}, cen 1: 1.96 zł/kWh [] ts=2026-11-16T11:29:50+01:00
 ANWIM: punktów 393
-  punkt 300669 (PL-ANW-E670CFE18), moc [180.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-21T22:49:42+01:00"}, cen 1: 2.50 zł/kWh [] ts=2026-09-30T12:32:14+02:00
-  punkt 319050 (PL-ANW-E295269A2), moc [120.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-21T22:49:57+01:00"}, cen 1: 2.48 zł/kWh [] ts=2026-07-07T14:29:16+02:00
-  punkt 330820 (PL-ANW-EF7CBF1C4), moc [22.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-21T22:49:26+01:00"}, cen 1: 1.99 zł/kWh [] ts=2026-10-30T10:52:50+01:00
-  punkt 578568 (PL-ANW-E2408F038), moc [400.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-21T22:49:28+01:00"}, cen 1: 2.69 zł/kWh [] ts=2026-10-30T12:04:45+01:00
-Lidl: punktów 1670
-  punkt 601076 (PL-Q55-E01212201), moc [22.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T09:55:40+01:00"}, cen 1: 1.85 zł/kWh [] ts=2026-12-21T20:02:18+01:00
-  punkt 603741 (PL-Q55-E01104302), moc [60.0] kW, status={"availability": 1, "status": 0, "ts": "2026-12-22T09:59:11+01:00"}, cen 1: 2.40 zł/kWh [] ts=2026-12-21T20:13:05+01:00
-  punkt 603329 (PL-Q55-E01139701), moc [22.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T09:58:03+01:00"}, cen 1: 1.85 zł/kWh [] ts=2026-12-21T20:09:33+01:00
-  punkt 603400 (PL-Q55-E01150703), moc [60.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T09:58:14+01:00"}, cen 1: 2.40 zł/kWh [] ts=2026-12-21T20:10:09+01:00
+  punkt 300669 (PL-ANW-E670CFE18), moc [180.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T20:03:32+01:00"}, cen 1: 2.50 zł/kWh [] ts=2026-09-30T12:32:14+02:00
+  punkt 319050 (PL-ANW-E295269A2), moc [120.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T23:35:23+01:00"}, cen 1: 2.48 zł/kWh [] ts=2026-07-07T14:29:16+02:00
+  punkt 330820 (PL-ANW-EF7CBF1C4), moc [22.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T21:24:31+01:00"}, cen 1: 1.99 zł/kWh [] ts=2026-10-30T10:52:50+01:00
+  punkt 578568 (PL-ANW-E2408F038), moc [400.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-23T05:13:16+01:00"}, cen 1: 2.69 zł/kWh [] ts=2026-10-30T12:04:45+01:00
+Lidl: punktów 1676
+  punkt 601076 (PL-Q55-E01212201), moc [22.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-23T09:45:39+01:00"}, cen 1: 1.85 zł/kWh [] ts=2026-12-22T20:02:20+01:00
+  punkt 601352 (PL-Q55-E01187202), moc [60.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-23T09:46:24+01:00"}, cen 1: 2.40 zł/kWh [] ts=2026-12-22T20:04:42+01:00
+  punkt 603906 (PL-Q55-E01178803), moc [60.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-23T09:49:37+01:00"}, cen 1: 2.40 zł/kWh [] ts=2026-12-22T20:14:35+01:00
+  punkt 603400 (PL-Q55-E01150703), moc [60.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-23T09:48:13+01:00"}, cen 1: 2.40 zł/kWh [] ts=2026-12-22T20:10:11+01:00
 ORLEN: punktów 552
-  punkt 96848 (PL-PKN-E81240101), moc [100.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-21T12:57:17+01:00"}, cen 2: 2.69 zł/kWh [] ts=2026-12-18T23:26:05+01:00; 0.40 zł/min [] ts=2026-12-18T23:26:05+01:00
-  punkt 169340 (PL-PKN-E81900102), moc [50.0] kW, status={"availability": 1, "status": 1, "ts": "2026-11-06T10:35:44+01:00"}, cen 2: 2.69 zł/kWh [] ts=2026-12-18T23:29:11+01:00; 0.40 zł/min [] ts=2026-12-18T23:29:11+01:00
+  punkt 96848 (PL-PKN-E81240101), moc [100.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-21T12:57:17+01:00"}, cen 2: 2.69 zł/kWh [] ts=2026-12-23T09:31:15+01:00; 0.40 zł/min [] ts=2026-12-23T09:31:15+01:00
+  punkt 169340 (PL-PKN-E81900102), moc [50.0] kW, status={"availability": 1, "status": 1, "ts": "2026-11-06T10:35:44+01:00"}, cen 2: 2.69 zł/kWh [] ts=2026-12-23T09:35:02+01:00; 0.40 zł/min [] ts=2026-12-23T09:35:02+01:00
   punkt 324794 (PL-PKN-E82840202), moc [400.0] kW, status={"availability": 0, "status": 0, "ts": "2026-10-24T14:06:46+02:00"}, cen 2: 2.69 zł/kWh [] ts=2026-10-26T10:36:11+01:00; 0.40 zł/min [] ts=2026-10-26T10:36:11+01:00
-  punkt 576016 (PL-PKN-E81600102), moc [50.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-11T18:28:50+01:00"}, cen 2: 2.69 zł/kWh [] ts=2026-12-18T23:28:58+01:00; 0.40 zł/min [] ts=2026-12-18T23:28:58+01:00
-Power Dot: punktów 1225
+  punkt 576016 (PL-PKN-E81600102), moc [50.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-11T18:28:50+01:00"}, cen 2: 2.69 zł/kWh [] ts=2026-12-23T09:34:49+01:00; 0.40 zł/min [] ts=2026-12-23T09:34:49+01:00
+Power Dot: punktów 1231
   punkt 255111 (PL-WUA-EPDOT0001), moc [100.0] kW, status={"availability": 1, "status": 1, "ts": "2022-02-14T16:51:36+01:00"}, cen 1: 1.63 zł/kWh [0.50 zł/min (naliczany po 60 min),] ts=2022-02-14T16:56:15+01:00
-  punkt 297744 (PL-WUA-EPDOT0322), moc [120.0] kW, status={"availability": 0, "status": 0, "ts": "2024-01-05T10:37:42+01:00"}, cen 1: 2.71 zł/kWh [CCS] ts=2024-01-05T10:49:21+01:00
-  punkt 304430 (PL-WUA-EPDOT0630), moc [120.0] kW, status={"availability": 0, "status": 0, "ts": "2024-07-16T09:46:47+02:00"}, cen 1: 2.71 zł/kWh [] ts=2024-07-16T09:47:59+02:00
-  punkt 317007 (PL-WUA-EPDOT0942), moc [11.0, 120.0] kW, status={"availability": 0, "status": 0, "ts": "2025-03-11T14:38:53+01:00"}, cen 0: 
+  punkt 297745 (PL-WUA-EPDOT0323), moc [22.0, 50.0] kW, status={"availability": 0, "status": 1, "ts": "2024-01-05T10:54:34+01:00"}, cen 2: 1.91 zł/kWh [AC Type2] ts=2024-01-05T10:58:13+01:00; 2.52 zł/kWh [CHADEMO] ts=2024-01-05T10:58:28+01:00
+  punkt 304450 (PL-WUA-EPDOT0632), moc [120.0] kW, status={"availability": 0, "status": 0, "ts": "2024-07-16T16:26:37+02:00"}, cen 1: 2.71 zł/kWh [] ts=2024-07-16T16:28:18+02:00
+  punkt 317014 (PL-WUA-EPDOT0945), moc [89.0] kW, status={"availability": 0, "status": 0, "ts": "2025-03-11T15:44:03+01:00"}, cen 0: 
 Tesla: punktów 251
-  punkt 317312 (PL-TSL-E00000FP0), moc [150.0, 250.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T09:58:26+01:00"}, cen 471: 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.30 zł/kWh [] ts=2025-03-26T00:00:00+01:00; 2.30 zł/kWh [] ts=2025-03-26T00:00:00+01:00; 2.30 zł/kWh [] ts=2025-03-26T00:00:00+01:00; ... i jeszcze 463
-  punkt 318179 (PL-TSL-E000JRAM8), moc [] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T09:46:33+01:00"}, cen 116: 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; ... i jeszcze 108
-  punkt 324817 (PL-TSL-E0020X5I3), moc [] kW, status={"availability": 1, "status": 0, "ts": "2026-12-22T09:58:29+01:00"}, cen 327: 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; ... i jeszcze 319
-  punkt 330827 (PL-TSL-E007IXWCC), moc [] kW, status={"availability": 1, "status": 1, "ts": "2026-12-22T09:50:55+01:00"}, cen 120: 2.40 zł/kWh [] ts=2026-01-24T00:00:00+01:00; 2.50 zł/kWh [] ts=2026-03-26T00:00:00+01:00; 2.50 zł/kWh [] ts=2026-03-26T00:00:00+01:00; 2.50 zł/kWh [] ts=2026-03-26T00:00:00+01:00; 2.50 zł/kWh [] ts=2026-03-26T00:00:00+01:00; 2.50 zł/kWh [] ts=2026-03-26T00:00:00+01:00; 2.50 zł/kWh [] ts=2026-03-26T00:00:00+01:00; 2.50 zł/kWh [] ts=2026-03-26T00:00:00+01:00; ... i jeszcze 112
+  punkt 317312 (PL-TSL-E00000FP0), moc [150.0, 250.0] kW, status={"availability": 1, "status": 1, "ts": "2026-12-23T09:50:14+01:00"}, cen 471: 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-01-10T00:00:00+01:00; 2.30 zł/kWh [] ts=2025-03-26T00:00:00+01:00; 2.30 zł/kWh [] ts=2025-03-26T00:00:00+01:00; 2.30 zł/kWh [] ts=2025-03-26T00:00:00+01:00; ... i jeszcze 463
+  punkt 318179 (PL-TSL-E000JRAM8), moc [] kW, status={"availability": 1, "status": 1, "ts": "2026-12-23T09:50:57+01:00"}, cen 116: 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; 2.20 zł/kWh [] ts=2025-10-22T00:00:00+02:00; ... i jeszcze 108
+  punkt 324817 (PL-TSL-E0020X5I3), moc [] kW, status={"availability": 1, "status": 0, "ts": "2026-12-23T09:50:17+01:00"}, cen 327: 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; 2.20 zł/kWh [] ts=2025-11-15T00:00:00+01:00; ... i jeszcze 319
+  punkt 330827 (PL-TSL-E007IXWCC), moc [] kW, status={"availability": 1, "status": 1, "ts": "2026-12-23T09:40:54+01:00"}, cen 120: 2.40 zł/kWh [] ts=2026-01-24T00:00:00+01:00; 2.50 zł/kWh [] ts=2026-03-26T00:00:00+01:00; 2.50 zł/kWh [] ts=2026-03-26T00:00:00+01:00; 2.50 zł/kWh [] ts=2026-03-26T00:00:00+01:00; 2.50 zł/kWh [] ts=2026-03-26T00:00:00+01:00; 2.50 zł/kWh [] ts=2026-03-26T00:00:00+01:00; 2.50 zł/kWh [] ts=2026-03-26T00:00:00+01:00; 2.50 zł/kWh [] ts=2026-03-26T00:00:00+01:00; ... i jeszcze 112
 
 === ETAP 1b: STACJE PRZY MOP SOPLE (S7) - nazwa/adres 'sople' albo do 6 km od 53.88 N 19.70 E ===
 Baza 108084: Biogas Wood | biogas wood jarnołtowo małdyty 73 | operator: EKOEN | charging=True legalized=True | położenie 53.902732,19.660199 (3.6 km) | ts=2026-11-20T09:59:30+01:00
